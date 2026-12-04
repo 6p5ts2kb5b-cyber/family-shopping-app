@@ -67,6 +67,20 @@ ok(r.length === 7 && (await pg.getAttribute('#dinnerWeek .drow', 'data-date')) =
 await pg.click('#dishChips button:has-text("テストハンバーグ")'); await pg.waitForTimeout(300);
 ok((await db()).dinnerMenus[day(7)]?.dish === 'テストハンバーグ', '次の週の献立も決められる');
 await pg.click('#dinnerPrev');
+// 前の週（先週・何週か前）にも、あとから献立を入れられる
+ok(await pg.isEnabled('#dinnerPrev'), '今週でも「前の週」を押せる');
+await pg.click('#dinnerPrev');
+r = await rows();
+ok(r.length === 7 && (await pg.getAttribute('#dinnerWeek .drow', 'data-date')) === day(-7) && (await pg.textContent('#dinnerRange')).startsWith('先週'), '「前の週」で 先週の7日（「先週」と出る）');
+await pg.click(`#dinnerWeek .drow[data-date="${day(-3)}"]`);
+await pg.click('#dishChips button:has-text("テストハンバーグ")'); await pg.waitForTimeout(300);
+ok((await db()).dinnerMenus[day(-3)]?.dish === 'テストハンバーグ' && (await pg.textContent(`#dinnerWeek .drow[data-date="${day(-3)}"]`)).includes('テストハンバーグ'), '先週の夕飯も あとから記録できる');
+for (let i = 0; i < 7; i++) await pg.click('#dinnerPrev');
+ok((await pg.getAttribute('#dinnerWeek .drow', 'data-date')) === day(-56) && (await pg.textContent('#dinnerRange')).startsWith('8週前') && await pg.isDisabled('#dinnerPrev'), '8週前まで もどれる（それより前は押せない）');
+await pg.click('#dinnerWeek .drow >> nth=0'); await pg.click('#dishChips button:has-text("テストカレー")'); await pg.waitForTimeout(300);
+ok((await db()).dinnerMenus[day(-56)]?.dish === 'テストカレー', '8週前の献立も入れられる');
+for (let i = 0; i < 8; i++) await pg.click('#dinnerNext');
+ok((await pg.getAttribute('#dinnerWeek .drow', 'data-date')) === T, '今週にもどれる');
 // 一覧の編集（消しても 決めた献立は のこる）
 pg.on('dialog', (x) => x.accept());
 await pg.click('#dishEdit');
