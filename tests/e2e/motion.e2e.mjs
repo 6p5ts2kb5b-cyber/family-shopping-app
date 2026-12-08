@@ -163,7 +163,8 @@ for (const reduce of [false, true]) {
   const bursts = L.filter((x) => x.c === 'm-burst').length;
   ok(reduce ? bursts === 0 && !has(L, 'm-like') : bursts >= 10 && has(L, 'm-like') && has(L, 'm-bump'), `${tag}：「できた！」で${reduce ? '動かない' : 'ボタンがはずみ、紙ふぶき（' + bursts + 'まい）'}`);
   ok((await k.evaluate(() => localStorage.getItem('fakeDB'))) === dbBefore, `${tag}：「できた！」はサーバーに送らない（データは変わらない）`);
-  // ぜんぶ できた：大きな紙ふぶき
+  // ぜんぶ できた：大きな紙ふぶき（ゆうがたは うんちチェックも やることの1つ）
+  await k.click('.kid[data-child=child1] .poopbtns button[data-poop=normal]'); await k.waitForTimeout(300);
   await clear(k);
   await k.click('.kid[data-child=child1] .donebtn[aria-pressed=false] >> nth=0');
   await k.click('.kid[data-child=child1] .donebtn[aria-pressed=false] >> nth=0'); await k.waitForTimeout(400);
