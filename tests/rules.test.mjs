@@ -431,3 +431,35 @@ test('しおり：形のおかしいデータは拒否', async () => {
   await assertFails(setDoc(doc(db, 'outingPhotos/o1'), { data: 'data:image/jpeg;base64,' + 'A'.repeat(600000), updatedAt: serverTimestamp() }));
   await assertFails(setDoc(doc(db, 'outingPhotos/o1'), { data: JPEG, updatedAt: serverTimestamp(), extra: 1 }));
 });
+
+// ==================== うんちチェック ====================
+const poopLog = (o = {}) => ({ date: '2026-12-08', child: 'child1', result: 'normal', by: 'child1', at: serverTimestamp(), ...o });
+test('うんちチェック：家族は読み書き・消せる', async () => {
+  for (const db of [owner(), wife()]) {
+    await assertSucceeds(setDoc(doc(db, 'poopLogs/2026-12-08__child1'), poopLog()));
+    await assertSucceeds(setDoc(doc(db, 'poopLogs/2026-12-08__child1'), poopLog({ result: 'none', by: 'p:owner' })));
+    for (const r of ['hard', 'soft']) await assertSucceeds(setDoc(doc(db, 'poopLogs/2026-12-07__child3'), poopLog({ date: '2026-12-07', child: 'child3', result: r })));
+    await assertSucceeds(getDocs(collection(db, 'poopLogs')));
+    await assertSucceeds(deleteDoc(doc(db, 'poopLogs/2026-12-08__child1')));
+    await assertSucceeds(deleteDoc(doc(db, 'poopLogs/2026-12-07__child3')));
+  }
+});
+test('うんちチェック：名簿外・未確認・匿名は読めない・書けない', async () => {
+  await seed('poopLogs/2026-12-08__child1', { ...poopLog(), at: Timestamp.now() });
+  await registerDevice();
+  for (const db of [stranger(), wife(false), anon(), tablet()]) {
+    await assertFails(getDoc(doc(db, 'poopLogs/2026-12-08__child1')));
+    await assertFails(getDocs(collection(db, 'poopLogs')));
+    await assertFails(setDoc(doc(db, 'poopLogs/2026-12-08__child2'), poopLog({ child: 'child2' })));
+  }
+});
+test('うんちチェック：形のおかしい記録は拒否', async () => {
+  const db = owner();
+  await assertFails(setDoc(doc(db, 'poopLogs/2026-12-08__child1'), poopLog({ result: 'great' })));
+  await assertFails(setDoc(doc(db, 'poopLogs/2026-12-08__child1'), poopLog({ child: 'child2' })));     // 文書IDとちがう
+  await assertFails(setDoc(doc(db, 'poopLogs/2026-12-08__child4'), poopLog({ child: 'child4' })));
+  await assertFails(setDoc(doc(db, 'poopLogs/12-08__child1'), poopLog({ date: '12-08' })));
+  await assertFails(setDoc(doc(db, 'poopLogs/2026-12-08__child1'), poopLog({ extra: 1 })));
+  await assertFails(setDoc(doc(db, 'poopLogs/2026-12-08__child1'), poopLog({ at: Timestamp.fromMillis(1) })));
+  await assertFails(setDoc(doc(db, 'poopLogs/2026-12-08__child1'), poopLog({ by: 'x'.repeat(41) })));
+});

@@ -40,6 +40,19 @@ button{font:inherit;color:inherit;cursor:pointer}
 .kid[data-child=child1]{--kc:var(--c1);--ks:var(--c1s)}.kid[data-child=child2]{--kc:var(--c2);--ks:var(--c2s)}.kid[data-child=child3]{--kc:var(--c3);--ks:var(--c3s)}
 .kid h2{margin:0;font-size:clamp(20px,2.8vw,26px);color:var(--kc);display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:0 8px;line-height:1.25}
 .kid h2 .name{overflow-wrap:anywhere}
+/* ゆうがたの「うんち でた？」（通院の記録。えらぶと おうちの ひとの アプリに のこる） */
+.poopli{grid-column:1/-1;background:var(--ks);border-radius:12px;padding:8px;display:grid;gap:6px}
+.poopli .pq{margin:0;font-size:clamp(17px,2.1vw,20px);font-weight:900;color:var(--kc);display:flex;justify-content:space-between;gap:6px;align-items:baseline}
+.poopli .pq small{font-size:14px;color:var(--muted);font-weight:800}
+.poopbtns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.poopbtns button{min-height:52px;border:3px solid var(--pc);border-radius:12px;background:#fff;color:var(--pc);font-size:clamp(16px,2vw,20px);font-weight:900;padding:4px;touch-action:manipulation;line-height:1.2}
+.poopbtns button[aria-pressed=true]{background:var(--pc);color:#fff}
+.poopli.done .pq::after{content:"✓";color:var(--kc)}
+.poopli .perr{margin:0;font-size:14px;color:var(--muted)}
+.pooppaused{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+@media (max-width:680px){.pooppaused{grid-template-columns:1fr}}
+.pooppaused .poopli{background:#fff;border-top:5px solid var(--kc);box-shadow:0 2px 6px rgba(60,50,20,.08)}
+.pooppaused .poopli[data-child=child1]{--kc:var(--c1);--ks:var(--c1s)}.pooppaused .poopli[data-child=child2]{--kc:var(--c2);--ks:var(--c2s)}.pooppaused .poopli[data-child=child3]{--kc:var(--c3);--ks:var(--c3s)}
 .count{font-size:13px;color:var(--muted);font-weight:700;white-space:nowrap}
 .bar{height:6px;background:var(--line);border-radius:6px;margin:4px 0 6px;overflow:hidden}
 .bar span{display:block;height:100%;background:var(--kc);border-radius:6px;transition:width .3s}
@@ -262,6 +275,7 @@ button{font:inherit;color:inherit;cursor:pointer}
     <ol id="bedList"></ol>
   </section>
   <section class="big" id="paused" hidden><h2>🌈 きょうは おやすみ</h2><p>でんごんは おやすみです。</p></section>
+  <div class="pooppaused" id="poopPaused" hidden></div>
   <div class="cols" id="cols"></div>
   <!-- 朝の「しゅっぱつ まで」（タブレットの中だけ。Firebaseには送らない） -->
   <section class="depart" id="depart" hidden aria-label="しゅっぱつ まで">
@@ -361,6 +375,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 import {initializeApp} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js";
 import {getAuth,GoogleAuthProvider,signInWithPopup,signOut,onAuthStateChanged} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
 import {initializeFirestore,getFirestore,persistentLocalCache,persistentMultipleTabManager,collection,doc,onSnapshot,query,where,setDoc,serverTimestamp} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
+import {POOP,POOP_RESULTS,poopId,poopMap} from "./lib/poop.js";
 import {THEMES,themeOf,splitOutings,countdown,fmtDayKids,sortSteps,stepKids,checkMap,checkId,KID_KEYS,hm} from "./lib/outing.js";
 import {motifSvg} from "./lib/outing-view.js";
 import {firebaseConfig} from "./firebase-config.js?v=20261011-fix2";
@@ -377,6 +392,8 @@ try{db=initializeFirestore(app,{localCache:persistentLocalCache({tabManager:pers
 
 const $=id=>document.getElementById(id);
 const el=(tag,props={},...kids)=>{const n=Object.assign(document.createElement(tag),props);n.append(...kids);return n};
+// うんちチェック（ゆうがたの やること）
+const poop={map:{},err:'',unsub:null,from:''};
 const store=(()=>{try{const k='__kids_t';localStorage.setItem(k,'1');localStorage.removeItem(k);return localStorage}catch{return null}})();
 const DOWS=['にち','げつ','か','すい','もく','きん','ど'];
 const FALLBACK={child1:'1ばんめ',child2:'2ばんめ',child3:'3ばんめ'};
@@ -434,16 +451,41 @@ function render(){
   const board=boardFor(state.notices,today,period,state.board.pause);
   const paused=state.board.pause==='on'||state.board.pause===today;
   $('paused').hidden=!paused;$('cols').hidden=paused;
+  const poopOn=period==='evening';   // うんちチェックは ゆうがたの やること
+  const poopItem=c=>{
+    const cur=poop.map[poopId(today,c)]||'';
+    const li=el('li',{className:'poopli'+(cur?' done':'')});li.dataset.child=c;li.dataset.key=c+':poop';
+    li.append(el('p',{className:'pq'},el('span',{textContent:'うんち でた？ '}),el('small',{textContent:cur?POOP[cur].kids:''})));
+    if(poop.err){li.append(el('p',{className:'perr',textContent:poop.err==='permission-denied'?'おうちの ひとへ：ルールの こうしんが ひつようです':'いまは つかえません'}));return li}
+    const box=el('div',{className:'poopbtns',role:'group',ariaLabel:(state.names[c]||FALLBACK[c])+'の うんち'});
+    for(const r of POOP_RESULTS){
+      const b=el('button',{type:'button',textContent:POOP[r].kids});b.style.setProperty('--pc',POOP[r].color);b.setAttribute('aria-pressed',cur===r);b.dataset.poop=r;
+      b.addEventListener('click',()=>{
+        if(cur===r)return;
+        const rect=b.getBoundingClientRect(),was=cur;
+        poop.map={...poop.map,[poopId(today,c)]:r};render();
+        setDoc(doc(db,'poopLogs',poopId(today,c)),{date:today,child:c,result:r,by:c,at:serverTimestamp()}).catch(e=>{console.warn('poop',e?.code);const m={...poop.map};if(was)m[poopId(today,c)]=was;else delete m[poopId(today,c)];poop.map=m;setConn('err','うんちの きろくを おくれませんでした');render()});
+        if(!was)celebrate(c,'poop',rect);
+      });
+      box.append(b);
+    }
+    li.append(box);return li;
+  };
+  $('poopPaused').hidden=!(paused&&poopOn);
+  if(paused&&poopOn)$('poopPaused').replaceChildren(...CHILD_IDS.map(c=>{const li=poopItem(c);const w=el('div',{});w.append(li);li.prepend(el('h3',{style:'margin:0;font-size:22px;color:var(--kc)',textContent:state.names[c]||FALLBACK[c]}));return li}));
   const cols=CHILD_IDS.map(c=>{
     const list=board[c];
-    const done=list.filter(n=>isDone(store,today,c,period,n)).length;
-    const sec=el('section',{className:'kid'+(list.length&&done===list.length?' alldone':'')});
+    const pDone=poopOn&&!!poop.map[poopId(today,c)];
+    const total=list.length+(poopOn?1:0);
+    const done=list.filter(n=>isDone(store,today,c,period,n)).length+(pDone?1:0);
+    const sec=el('section',{className:'kid'+(total&&done===total?' alldone':'')});
     sec.dataset.child=c;
     sec.append(
-      el('h2',{},el('span',{className:'name',textContent:state.names[c]||FALLBACK[c]}),el('span',{className:'count',textContent:list.length?`${done} / ${list.length} できた`:''})),
-      el('div',{className:'bar',ariaHidden:'true'},el('span',{style:`width:${list.length?Math.round(done/list.length*100):0}%`})),
+      el('h2',{},el('span',{className:'name',textContent:state.names[c]||FALLBACK[c]}),el('span',{className:'count',textContent:total?`${done} / ${total} できた`:''})),
+      el('div',{className:'bar',ariaHidden:'true'},el('span',{style:`width:${total?Math.round(done/total*100):0}%`})),
       el('p',{className:'all',textContent:'🎉 ぜんぶできた！'}));
     const ul=el('ul',{className:'list'});
+    if(poopOn)ul.append(poopItem(c));
     if(!list.length)ul.append(el('li',{className:'none',textContent:'でんごんは ないよ'}));
     for(const n of list){
       const isD=isDone(store,today,c,period,n);
@@ -459,13 +501,20 @@ function render(){
   // でんごん：はじめは順番にふわっと、あとから届いたものだけポップイン
   departShownKey='';drawDepart();
   if(dinnerUnsub)subDinner(); // 日付が変わったら7日ぶんを読み直す
+  if(poop.unsub)subPoop();
   drawTonight();drawBed();
   if(noticesLoaded)enter([...$('cols').querySelectorAll('li.note')].map(li=>[li.dataset.key,li]),seenNotes,notesMotion);
   renderTools();
 }
 
 // ---------- Firebase ----------
-function stopBoard(){state.subs.forEach(u=>u());state.subs=[];dinnerUnsub?.();dinnerUnsub=null;dinnerFrom=''}
+function stopBoard(){state.subs.forEach(u=>u());state.subs=[];dinnerUnsub?.();dinnerUnsub=null;dinnerFrom='';poop.unsub?.();poop.unsub=null;poop.from='';poop.map={}}
+// ---------- うんちチェック（poopLogs：きょうの ぶんだけ よむ） ----------
+function subPoop(){
+  const from=toYmd(now());if(from===poop.from&&poop.unsub)return;
+  poop.unsub?.();poop.from=from;
+  poop.unsub=onSnapshot(query(collection(db,'poopLogs'),where('date','>=',from)),snap=>{poop.map=poopMap(snap.docs.map(d=>d.data()));poop.err='';render()},e=>{console.warn('poop',e?.code);poop.err=e?.code||'error';render()});
+}
 // ---------- ゆうごはん（dinnerMenus：きょうから7日ぶんだけ よむ） ----------
 let dinner={},dinnerErr='',dinnerUnsub=null,dinnerFrom='';
 function subDinner(){
@@ -518,6 +567,7 @@ function startBoard(){
   state.subs.push(onSnapshot(doc(db,'familySettings','children'),snap=>{state.names={...FALLBACK,...(snap.exists()?snap.data():{})};render()},onErr));
   subDinner();
   subOutings();
+  subPoop();
 }
 // ---------- おでかけ（しおり）：いちばん ちかい おでかけを だす。もちものの チェックは かぞく みんなに おなじに みえる ----------
 const ko={list:[],checks:[],err:'',photoId:'',photo:'',photoUnsub:null};
