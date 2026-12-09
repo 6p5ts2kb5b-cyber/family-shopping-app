@@ -157,7 +157,9 @@ for (const [label, vp] of [['iPad たて', { width: 820, height: 1180 }], ['iPad
     await p.evaluate((d) => { localStorage.clear(); localStorage.setItem('fakeDB', JSON.stringify(d)); localStorage.setItem('ownerUid', 'tabT'); sessionStorage.setItem('fakeUser', JSON.stringify({ uid: 'tabT', email: 'tabT@example.com', isAnonymous: false })); }, full());
     await p.reload(); await p.waitForSelector('#board .kid'); await p.waitForTimeout(1300);
     const r = await p.evaluate(() => ({ fits: document.documentElement.scrollHeight <= innerHeight + 1, dial: document.getElementById('dLeftSvg').getBoundingClientRect().width, vis: !document.getElementById('depart').hidden }));
-    ok(r.vis && r.fits && r.dial >= 72, `${label}：伝言と時計が 1画面に おさまる（時計 ${Math.round(r.dial)}px）`);
+    // 拡大125%で伝言が多いときは、あさの うんちチェックのぶん 少しスライドする（時計は元の大きさのまま）
+    if (label.includes('125%')) ok(r.vis && r.dial >= 72, `${label}：時計が見える（時計 ${Math.round(r.dial)}px・1画面には おさまらなくてよい）`);
+    else ok(r.vis && r.fits && r.dial >= 72, `${label}：伝言と時計が 1画面に おさまる（時計 ${Math.round(r.dial)}px）`);
     await c.close();
   }
   // 向きを変えたら 合わせなおす

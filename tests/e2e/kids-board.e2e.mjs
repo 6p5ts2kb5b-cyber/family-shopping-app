@@ -86,25 +86,26 @@ const colText = (p, c) => p.textContent(`.kid[data-child=${c}]`);
   ok(await kid.locator('a').count() === 1 && await kid.getAttribute('a', 'href') === './app.html' && !(await kid.textContent('body')).includes('買い物') && !(await kid.textContent('body')).includes('テスト牛乳'), '買い物・予定の内容は出ない（リンクは「おとなの画面へ」だけ）');
 
   // ---- できた！ ----
+  await kid.click('.kid[data-child=child1] .poopbtns button[data-poop=normal]'); await kid.waitForTimeout(300);   // あさの うんちチェック（サーバーに保存）
   const before = JSON.stringify(await db(kid));
   await kid.click('.kid[data-child=child1] .note:has-text("テスト水筒") .donebtn');
-  ok((await kid.textContent('.kid[data-child=child1] .count')).includes('1 / 2') && await kid.getAttribute('.kid[data-child=child1] .note:has-text("テスト水筒") .donebtn', 'aria-pressed') === 'true', '「できた！」で完了になり、完了数が増える');
+  ok((await kid.textContent('.kid[data-child=child1] .count')).includes('2 / 3') && await kid.getAttribute('.kid[data-child=child1] .note:has-text("テスト水筒") .donebtn', 'aria-pressed') === 'true', '「できた！」で完了になり、完了数が増える');
   await kid.click('.kid[data-child=child1] .note:has-text("テスト音読") .donebtn');
   ok(await kid.isVisible('.kid[data-child=child1] .all') && (await kid.textContent('.kid[data-child=child1] .all')).includes('ぜんぶできた'), 'すべて完了で「ぜんぶできた！」');
   ok(await kid.isHidden('.kid[data-child=child2] .all'), 'ほかの子の欄は変わらない');
   await kid.click('.kid[data-child=child1] .note:has-text("テスト音読") .donebtn');
-  ok((await kid.textContent('.kid[data-child=child1] .count')).includes('1 / 2') && await kid.isHidden('.kid[data-child=child1] .all'), 'もう一度押すと取り消せる');
+  ok((await kid.textContent('.kid[data-child=child1] .count')).includes('2 / 3') && await kid.isHidden('.kid[data-child=child1] .all'), 'もう一度押すと取り消せる');
   ok(JSON.stringify(await db(kid)) === before, '「できた！」はFirestoreに一切書き込まない');
   const keys = await kid.evaluate(() => Object.keys(localStorage).filter((k) => k.startsWith('kidsDone:')));
   ok(keys.length === 1 && keys[0].includes('"2026-10-15","child1","morning","a","1.0"'), `記録は端末内だけ（日付・子・朝夕・伝言ID・版）${keys[0]}`);
   await kid.reload(); await kid.waitForTimeout(600);
-  ok((await kid.textContent('.kid[data-child=child1] .count')).includes('1 / 2'), '再読み込みしても完了は残る');
+  ok((await kid.textContent('.kid[data-child=child1] .count')).includes('2 / 3'), '再読み込みしても完了は残る');
   if (SHOTS) await kid.screenshot({ path: `${SHOTS}/kids-board-ipad-land.png` });
 
   // ---- 親が文面を直す → その伝言のチェックだけ外れる ----
   await parent.evaluate(() => { const d = JSON.parse(localStorage.getItem('fakeDB')); d.kidNotices.a = { ...d.kidNotices.a, text: 'テスト水筒とハンカチ', updatedAt: { seconds: 500, nanoseconds: 0 } }; localStorage.setItem('fakeDB', JSON.stringify(d)); });
   await kid.waitForTimeout(400);
-  ok((await colText(kid, 'child1')).includes('テスト水筒とハンカチ') && (await kid.textContent('.kid[data-child=child1] .count')).includes('0 / 2'), '親が文面を直すと反映され、その伝言のチェックは外れる');
+  ok((await colText(kid, 'child1')).includes('テスト水筒とハンカチ') && (await kid.textContent('.kid[data-child=child1] .count')).includes('1 / 3'), '親が文面を直すと反映され、その伝言のチェックは外れる');
 
   // ---- 朝／夕方 ----
   await kid.click('.period button[data-p=evening]');
@@ -141,7 +142,7 @@ const colText = (p, c) => p.textContent(`.kid[data-child=${c}]`);
   await kid.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
   await kid.waitForTimeout(200);
   ok((await kid.textContent('#date')).includes('16にち（きん）') && (await colText(kid, 'child3')).includes('テスト明日の朝'), '翌朝：前日に入れた「明日だけ」が出る');
-  ok((await kid.textContent('.kid[data-child=child1] .count')).includes('0 / 2') && await kid.evaluate(() => Object.keys(localStorage).filter((k) => k.startsWith('kidsDone:')).length) === 0, '日付が変わるとチェックは未完了に戻り、古い記録は消える');
+  ok((await kid.textContent('.kid[data-child=child1] .count')).includes('0 / 3') && await kid.evaluate(() => Object.keys(localStorage).filter((k) => k.startsWith('kidsDone:')).length) === 0, '日付が変わるとチェックは未完了に戻り、古い記録は消える');
   await kid.clock.setFixedTime(SAT); await kid.reload(); await kid.waitForTimeout(600);
   ok(!(await colText(kid, 'child2')).includes('テスト体操服') && !(await colText(kid, 'child3')).includes('テスト明日の朝'), '土曜：平日だけ・前日だけの伝言は出ない');
 
