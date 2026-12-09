@@ -40,13 +40,18 @@ button{font:inherit;color:inherit;cursor:pointer}
 .kid[data-child=child1]{--kc:var(--c1);--ks:var(--c1s)}.kid[data-child=child2]{--kc:var(--c2);--ks:var(--c2s)}.kid[data-child=child3]{--kc:var(--c3);--ks:var(--c3s)}
 .kid h2{margin:0;font-size:clamp(20px,2.8vw,26px);color:var(--kc);display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:0 8px;line-height:1.25}
 .kid h2 .name{overflow-wrap:anywhere}
-/* ゆうがたの「うんち でた？」（通院の記録。えらぶと おうちの ひとの アプリに のこる） */
+/* あさ・ゆうがたの「うんち でた？」（通院の記録。えらぶと おうちの ひとの アプリに のこる） */
 .poopli{grid-column:1/-1;background:var(--ks);border-radius:12px;padding:8px;display:grid;gap:6px}
 .poopli .pq{margin:0;font-size:clamp(17px,2.1vw,20px);font-weight:900;color:var(--kc);display:flex;justify-content:space-between;gap:6px;align-items:baseline}
 .poopli .pq small{font-size:14px;color:var(--muted);font-weight:800}
 .poopbtns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
 .poopbtns button{min-height:52px;border:3px solid var(--pc);border-radius:12px;background:#fff;color:var(--pc);font-size:clamp(16px,2vw,20px);font-weight:900;padding:4px;touch-action:manipulation;line-height:1.2}
 .poopbtns button[aria-pressed=true]{background:var(--pc);color:#fff}
+/* あさは しゅっぱつの時計と 1画面に おさめるため、4つを1れつに（ながい ことばは 2ぎょうに） */
+.poopli.compact{padding:6px 8px;gap:4px}
+.poopli.compact .pq{font-size:16px}
+.poopli.compact .poopbtns{grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
+.poopli.compact .poopbtns button{min-height:48px;font-size:clamp(13px,1.5vw,16px);padding:2px;border-width:2px;letter-spacing:-.02em;word-break:keep-all}
 .poopli.done .pq::after{content:"✓";color:var(--kc)}
 .poopli .perr{margin:0;font-size:14px;color:var(--muted)}
 .pooppaused{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
@@ -375,7 +380,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 import {initializeApp} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js";
 import {getAuth,GoogleAuthProvider,signInWithPopup,signOut,onAuthStateChanged} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
 import {initializeFirestore,getFirestore,persistentLocalCache,persistentMultipleTabManager,collection,doc,onSnapshot,query,where,setDoc,serverTimestamp} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
-import {POOP,POOP_RESULTS,poopId,poopMap} from "./lib/poop.js";
+import {POOP,POOP_RESULTS,SLOT,poopId,poopMap,slotOf} from "./lib/poop.js";
 import {THEMES,themeOf,splitOutings,countdown,fmtDayKids,sortSteps,stepKids,checkMap,checkId,KID_KEYS,hm} from "./lib/outing.js";
 import {motifSvg} from "./lib/outing-view.js";
 import {firebaseConfig} from "./firebase-config.js?v=20261011-fix2";
@@ -392,7 +397,7 @@ try{db=initializeFirestore(app,{localCache:persistentLocalCache({tabManager:pers
 
 const $=id=>document.getElementById(id);
 const el=(tag,props={},...kids)=>{const n=Object.assign(document.createElement(tag),props);n.append(...kids);return n};
-// うんちチェック（ゆうがたの やること）
+// うんちチェック（あさ・ゆうがた それぞれの やること）
 const poop={map:{},err:'',unsub:null,from:''};
 const store=(()=>{try{const k='__kids_t';localStorage.setItem(k,'1');localStorage.removeItem(k);return localStorage}catch{return null}})();
 const DOWS=['にち','げつ','か','すい','もく','きん','ど'];
@@ -451,20 +456,21 @@ function render(){
   const board=boardFor(state.notices,today,period,state.board.pause);
   const paused=state.board.pause==='on'||state.board.pause===today;
   $('paused').hidden=!paused;$('cols').hidden=paused;
-  const poopOn=period==='evening';   // うんちチェックは ゆうがたの やること
+  // うんちチェックは あさ・ゆうがた それぞれの やること（記録も あさ・ゆうがた 別々）
+  const poopOn=true,slot=slotOf(period),pid=c=>poopId(today,c,slot);
   const poopItem=c=>{
-    const cur=poop.map[poopId(today,c)]||'';
-    const li=el('li',{className:'poopli'+(cur?' done':'')});li.dataset.child=c;li.dataset.key=c+':poop';
-    li.append(el('p',{className:'pq'},el('span',{textContent:'うんち でた？ '}),el('small',{textContent:cur?POOP[cur].kids:''})));
+    const cur=poop.map[pid(c)]||'';
+    const li=el('li',{className:'poopli'+(cur?' done':'')+(slot==='am'?' compact':'')});li.dataset.child=c;li.dataset.key=c+':poop';
+    li.append(el('p',{className:'pq'},el('span',{textContent:SLOT[slot].kids+'の うんち でた？ '}),el('small',{textContent:cur?POOP[cur].kids:''})));
     if(poop.err){li.append(el('p',{className:'perr',textContent:poop.err==='permission-denied'?'おうちの ひとへ：ルールの こうしんが ひつようです':'いまは つかえません'}));return li}
     const box=el('div',{className:'poopbtns',role:'group',ariaLabel:(state.names[c]||FALLBACK[c])+'の うんち'});
     for(const r of POOP_RESULTS){
-      const b=el('button',{type:'button',textContent:POOP[r].kids});b.style.setProperty('--pc',POOP[r].color);b.setAttribute('aria-pressed',cur===r);b.dataset.poop=r;
+      const b=el('button',{type:'button',textContent:slot==='am'?POOP[r].kidsWrap:POOP[r].kids,ariaLabel:POOP[r].kids});b.style.setProperty('--pc',POOP[r].color);b.setAttribute('aria-pressed',cur===r);b.dataset.poop=r;
       b.addEventListener('click',()=>{
         if(cur===r)return;
         const rect=b.getBoundingClientRect(),was=cur;
-        poop.map={...poop.map,[poopId(today,c)]:r};render();
-        setDoc(doc(db,'poopLogs',poopId(today,c)),{date:today,child:c,result:r,by:c,at:serverTimestamp()}).catch(e=>{console.warn('poop',e?.code);const m={...poop.map};if(was)m[poopId(today,c)]=was;else delete m[poopId(today,c)];poop.map=m;setConn('err','うんちの きろくを おくれませんでした');render()});
+        const id=pid(c);poop.map={...poop.map,[id]:r};render();
+        setDoc(doc(db,'poopLogs',id),{date:today,child:c,slot,result:r,by:c,at:serverTimestamp()}).catch(e=>{console.warn('poop',e?.code);const m={...poop.map};if(was)m[id]=was;else delete m[id];poop.map=m;setConn('err','うんちの きろくを おくれませんでした');render()});
         if(!was)celebrate(c,'poop',rect);
       });
       box.append(b);
@@ -475,7 +481,7 @@ function render(){
   if(paused&&poopOn)$('poopPaused').replaceChildren(...CHILD_IDS.map(c=>{const li=poopItem(c);const w=el('div',{});w.append(li);li.prepend(el('h3',{style:'margin:0;font-size:22px;color:var(--kc)',textContent:state.names[c]||FALLBACK[c]}));return li}));
   const cols=CHILD_IDS.map(c=>{
     const list=board[c];
-    const pDone=poopOn&&!!poop.map[poopId(today,c)];
+    const pDone=poopOn&&!!poop.map[pid(c)];
     const total=list.length+(poopOn?1:0);
     const done=list.filter(n=>isDone(store,today,c,period,n)).length+(pDone?1:0);
     const sec=el('section',{className:'kid'+(total&&done===total?' alldone':'')});

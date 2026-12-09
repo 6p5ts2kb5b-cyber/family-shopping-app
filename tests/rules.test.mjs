@@ -433,33 +433,41 @@ test('しおり：形のおかしいデータは拒否', async () => {
 });
 
 // ==================== うんちチェック ====================
-const poopLog = (o = {}) => ({ date: '2026-12-08', child: 'child1', result: 'normal', by: 'child1', at: serverTimestamp(), ...o });
+const poopLog = (o = {}) => ({ date: '2026-12-08', child: 'child1', slot: 'pm', result: 'normal', by: 'child1', at: serverTimestamp(), ...o });
 test('うんちチェック：家族は読み書き・消せる', async () => {
   for (const db of [owner(), wife()]) {
-    await assertSucceeds(setDoc(doc(db, 'poopLogs/2026-12-08__child1'), poopLog()));
-    await assertSucceeds(setDoc(doc(db, 'poopLogs/2026-12-08__child1'), poopLog({ result: 'none', by: 'p:owner' })));
-    for (const r of ['hard', 'soft']) await assertSucceeds(setDoc(doc(db, 'poopLogs/2026-12-07__child3'), poopLog({ date: '2026-12-07', child: 'child3', result: r })));
+    await assertSucceeds(setDoc(doc(db, 'poopLogs/2026-12-08__child1__pm'), poopLog()));
+    await assertSucceeds(setDoc(doc(db, 'poopLogs/2026-12-08__child1__pm'), poopLog({ result: 'none', by: 'p:owner' })));
+    for (const r of ['hard', 'soft']) await assertSucceeds(setDoc(doc(db, 'poopLogs/2026-12-07__child3__pm'), poopLog({ date: '2026-12-07', child: 'child3', result: r })));
     await assertSucceeds(getDocs(collection(db, 'poopLogs')));
-    await assertSucceeds(deleteDoc(doc(db, 'poopLogs/2026-12-08__child1')));
-    await assertSucceeds(deleteDoc(doc(db, 'poopLogs/2026-12-07__child3')));
+    await assertSucceeds(deleteDoc(doc(db, 'poopLogs/2026-12-08__child1__pm')));
+    await assertSucceeds(deleteDoc(doc(db, 'poopLogs/2026-12-07__child3__pm')));
   }
 });
 test('うんちチェック：名簿外・未確認・匿名は読めない・書けない', async () => {
-  await seed('poopLogs/2026-12-08__child1', { ...poopLog(), at: Timestamp.now() });
+  await seed('poopLogs/2026-12-08__child1__pm', { ...poopLog(), at: Timestamp.now() });
   await registerDevice();
   for (const db of [stranger(), wife(false), anon(), tablet()]) {
-    await assertFails(getDoc(doc(db, 'poopLogs/2026-12-08__child1')));
+    await assertFails(getDoc(doc(db, 'poopLogs/2026-12-08__child1__pm')));
     await assertFails(getDocs(collection(db, 'poopLogs')));
-    await assertFails(setDoc(doc(db, 'poopLogs/2026-12-08__child2'), poopLog({ child: 'child2' })));
+    await assertFails(setDoc(doc(db, 'poopLogs/2026-12-08__child2__pm'), poopLog({ child: 'child2' })));
   }
 });
 test('うんちチェック：形のおかしい記録は拒否', async () => {
   const db = owner();
-  await assertFails(setDoc(doc(db, 'poopLogs/2026-12-08__child1'), poopLog({ result: 'great' })));
-  await assertFails(setDoc(doc(db, 'poopLogs/2026-12-08__child1'), poopLog({ child: 'child2' })));     // 文書IDとちがう
-  await assertFails(setDoc(doc(db, 'poopLogs/2026-12-08__child4'), poopLog({ child: 'child4' })));
-  await assertFails(setDoc(doc(db, 'poopLogs/12-08__child1'), poopLog({ date: '12-08' })));
-  await assertFails(setDoc(doc(db, 'poopLogs/2026-12-08__child1'), poopLog({ extra: 1 })));
-  await assertFails(setDoc(doc(db, 'poopLogs/2026-12-08__child1'), poopLog({ at: Timestamp.fromMillis(1) })));
-  await assertFails(setDoc(doc(db, 'poopLogs/2026-12-08__child1'), poopLog({ by: 'x'.repeat(41) })));
+  await assertFails(setDoc(doc(db, 'poopLogs/2026-12-08__child1__pm'), poopLog({ result: 'great' })));
+  await assertFails(setDoc(doc(db, 'poopLogs/2026-12-08__child1__pm'), poopLog({ child: 'child2' })));     // 文書IDとちがう
+  await assertFails(setDoc(doc(db, 'poopLogs/2026-12-08__child4__pm'), poopLog({ child: 'child4' })));
+  await assertFails(setDoc(doc(db, 'poopLogs/12-08__child1__pm'), poopLog({ date: '12-08' })));
+  await assertFails(setDoc(doc(db, 'poopLogs/2026-12-08__child1__pm'), poopLog({ extra: 1 })));
+  await assertFails(setDoc(doc(db, 'poopLogs/2026-12-08__child1__pm'), poopLog({ at: Timestamp.fromMillis(1) })));
+  await assertFails(setDoc(doc(db, 'poopLogs/2026-12-08__child1__pm'), poopLog({ by: 'x'.repeat(41) })));
+  await assertSucceeds(setDoc(doc(db, 'poopLogs/2026-12-08__child1__am'), poopLog({ slot: 'am' })));    // 朝
+  await assertFails(setDoc(doc(db, 'poopLogs/2026-12-08__child1__am'), poopLog({ slot: 'pm' })));       // 文書IDとちがう
+  await assertFails(setDoc(doc(db, 'poopLogs/2026-12-08__child1__noon'), poopLog({ slot: 'noon' })));
+  const { slot, ...noSlot } = poopLog();
+  await assertFails(setDoc(doc(db, 'poopLogs/2026-12-08__child1'), noSlot));                           // 前の形では もう書けない
+  await seed('poopLogs/2026-12-01__child1', { date: '2026-12-01', child: 'child1', result: 'soft', by: 'child1', at: Timestamp.now() });
+  await assertSucceeds(getDoc(doc(db, 'poopLogs/2026-12-01__child1')));                               // 前の形は読めて、消せる
+  await assertSucceeds(deleteDoc(doc(db, 'poopLogs/2026-12-01__child1')));
 });
