@@ -43,7 +43,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 /* あさ・ゆうがたの「うんち でた？」（通院の記録。えらぶと おうちの ひとの アプリに のこる） */
 .poopli{grid-column:1/-1;background:var(--ks);border-radius:12px;padding:8px;display:grid;gap:6px}
 .poopli .pq{margin:0;font-size:clamp(17px,2.1vw,20px);font-weight:900;color:var(--kc);display:flex;justify-content:space-between;gap:6px;align-items:baseline}
-.poopli .pq small{font-size:14px;color:var(--muted);font-weight:800}
+.poopli .pq small{font-size:14px;color:var(--muted);font-weight:800;white-space:nowrap}
 .poopbtns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
 .poopbtns button{min-height:52px;border:3px solid var(--pc);border-radius:12px;background:#fff;color:var(--pc);font-size:clamp(16px,2vw,20px);font-weight:900;padding:4px;touch-action:manipulation;line-height:1.2}
 .poopbtns button[aria-pressed=true]{background:var(--pc);color:#fff}
@@ -53,6 +53,12 @@ button{font:inherit;color:inherit;cursor:pointer}
 .poopli.compact .poopbtns{grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
 .poopli.compact .poopbtns button{min-height:48px;font-size:clamp(13px,1.5vw,16px);padding:2px;border-width:2px;letter-spacing:-.02em;word-break:keep-all}
 .poopli.done .pq::after{content:"✓";color:var(--kc)}
+.poopli .pq .more{margin-left:auto;min-height:36px;border-radius:10px;border:2px dashed var(--kc);background:#fff;color:var(--kc);font:inherit;font-size:14px;font-weight:900;padding:0 10px;white-space:nowrap;touch-action:manipulation}
+.poopli .p2{display:grid;grid-template-columns:auto repeat(3,minmax(0,1fr)) 40px;gap:4px;align-items:center}
+.poopli .p2>b{font-size:14px;color:var(--kc);font-weight:900}
+.poopli .p2 button{min-height:44px;border:2px solid var(--pc,var(--kc));border-radius:10px;background:#fff;color:var(--pc,var(--kc));font:inherit;font-size:clamp(13px,1.5vw,16px);font-weight:900;padding:2px;touch-action:manipulation;word-break:keep-all}
+.poopli .p2 button[aria-pressed=true]{background:var(--pc);color:#fff}
+.poopli .p2 .x{--pc:#9A1F18;font-size:18px}
 .poopli .perr{margin:0;font-size:14px;color:var(--muted)}
 .pooppaused{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
 @media (max-width:680px){.pooppaused{grid-template-columns:1fr}}
@@ -379,8 +385,8 @@ button{font:inherit;color:inherit;cursor:pointer}
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js";
 import {getAuth,GoogleAuthProvider,signInWithPopup,signOut,onAuthStateChanged} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
-import {initializeFirestore,getFirestore,persistentLocalCache,persistentMultipleTabManager,collection,doc,onSnapshot,query,where,setDoc,serverTimestamp} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
-import {POOP,POOP_RESULTS,SLOT,poopId,poopMap,slotOf} from "./lib/poop.js";
+import {initializeFirestore,getFirestore,persistentLocalCache,persistentMultipleTabManager,collection,doc,onSnapshot,query,where,setDoc,deleteDoc,serverTimestamp} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
+import {POOP,POOP_RESULTS,OUT_RESULTS,SECOND,SLOT,poopId,poopMap,slotOf} from "./lib/poop.js";
 import {THEMES,themeOf,splitOutings,countdown,fmtDayKids,sortSteps,stepKids,checkMap,checkId,KID_KEYS,hm} from "./lib/outing.js";
 import {motifSvg} from "./lib/outing-view.js";
 import {firebaseConfig} from "./firebase-config.js?v=20261011-fix2";
@@ -398,7 +404,7 @@ try{db=initializeFirestore(app,{localCache:persistentLocalCache({tabManager:pers
 const $=id=>document.getElementById(id);
 const el=(tag,props={},...kids)=>{const n=Object.assign(document.createElement(tag),props);n.append(...kids);return n};
 // うんちチェック（あさ・ゆうがた それぞれの やること）
-const poop={map:{},err:'',unsub:null,from:''};
+const poop={map:{},err:'',unsub:null,from:'',show2:new Set()};   // show2：「もう1かい」を開いた子（その日・その時間）
 const store=(()=>{try{const k='__kids_t';localStorage.setItem(k,'1');localStorage.removeItem(k);return localStorage}catch{return null}})();
 const DOWS=['にち','げつ','か','すい','もく','きん','ど'];
 const FALLBACK={child1:'1ばんめ',child2:'2ばんめ',child3:'3ばんめ'};
@@ -461,7 +467,11 @@ function render(){
   const poopItem=c=>{
     const cur=poop.map[pid(c)]||'';
     const li=el('li',{className:'poopli'+(cur?' done':'')+(slot==='am'?' compact':'')});li.dataset.child=c;li.dataset.key=c+':poop';
-    li.append(el('p',{className:'pq'},el('span',{textContent:SLOT[slot].kids+'の うんち でた？ '}),el('small',{textContent:cur?POOP[cur].kids:''})));
+    const s2=SECOND[slot],id2=poopId(today,c,s2),cur2=poop.map[id2]||'',open2=cur&&cur!=='none'&&(cur2||poop.show2.has(id2));
+    const pq=el('p',{className:'pq'},el('span',{textContent:SLOT[slot].kids+'の うんち でた？ '}),el('small',{textContent:cur?POOP[cur].kids+(cur2?'＋'+POOP[cur2].kids:''):''}));
+    // 1かいめが「でた」なら「＋もう1かい」（2かいめ）
+    if(cur&&cur!=='none'&&!open2&&!poop.err){const m=el('button',{type:'button',className:'more',textContent:'＋もう1かい'});m.dataset.poopMore=c;m.addEventListener('click',()=>{poop.show2.add(id2);render()});pq.append(m)}
+    li.append(pq);
     if(poop.err){li.append(el('p',{className:'perr',textContent:poop.err==='permission-denied'?'おうちの ひとへ：ルールの こうしんが ひつようです':'いまは つかえません'}));return li}
     const box=el('div',{className:'poopbtns',role:'group',ariaLabel:(state.names[c]||FALLBACK[c])+'の うんち'});
     for(const r of POOP_RESULTS){
@@ -469,13 +479,32 @@ function render(){
       b.addEventListener('click',()=>{
         if(cur===r)return;
         const rect=b.getBoundingClientRect(),was=cur;
-        const id=pid(c);poop.map={...poop.map,[id]:r};render();
+        const id=pid(c);poop.map={...poop.map,[id]:r};
+        if(r==='none'&&cur2){const m={...poop.map};delete m[id2];poop.map=m;poop.show2.delete(id2);deleteDoc(doc(db,'poopLogs',id2)).catch(e=>console.warn('poop',e?.code))}   // でなかった＝2かいめも けす
+        render();
         setDoc(doc(db,'poopLogs',id),{date:today,child:c,slot,result:r,by:c,at:serverTimestamp()}).catch(e=>{console.warn('poop',e?.code);const m={...poop.map};if(was)m[id]=was;else delete m[id];poop.map=m;setConn('err','うんちの きろくを おくれませんでした');render()});
         if(!was)celebrate(c,'poop',rect);
       });
       box.append(b);
     }
-    li.append(box);return li;
+    li.append(box);
+    if(open2){
+      const row=el('div',{className:'p2',role:'group',ariaLabel:(state.names[c]||FALLBACK[c])+'の うんち 2かいめ'},el('b',{textContent:'2かいめ'}));
+      for(const r of OUT_RESULTS){
+        const b=el('button',{type:'button',textContent:POOP[r].kidsWrap,ariaLabel:'2かいめ '+POOP[r].kids});b.style.setProperty('--pc',POOP[r].color);b.setAttribute('aria-pressed',cur2===r);b.dataset.poop2=r;
+        b.addEventListener('click',()=>{
+          if(cur2===r)return;
+          const rect=b.getBoundingClientRect(),was2=cur2;poop.map={...poop.map,[id2]:r};render();
+          setDoc(doc(db,'poopLogs',id2),{date:today,child:c,slot:s2,result:r,by:c,at:serverTimestamp()}).catch(e=>{console.warn('poop',e?.code);const m={...poop.map};if(was2)m[id2]=was2;else delete m[id2];poop.map=m;setConn('err','うんちの きろくを おくれませんでした');render()});
+          if(!was2)celebrate(c,'poop',rect);
+        });
+        row.append(b);
+      }
+      const x=el('button',{type:'button',className:'x',textContent:'×',ariaLabel:'2かいめを けす'});x.dataset.poop2x=c;
+      x.addEventListener('click',()=>{poop.show2.delete(id2);if(cur2){const m={...poop.map};delete m[id2];poop.map=m;deleteDoc(doc(db,'poopLogs',id2)).catch(e=>console.warn('poop',e?.code))}render()});
+      row.append(x);li.append(row);
+    }
+    return li;
   };
   $('poopPaused').hidden=!(paused&&poopOn);
   if(paused&&poopOn)$('poopPaused').replaceChildren(...CHILD_IDS.map(c=>{const li=poopItem(c);const w=el('div',{});w.append(li);li.prepend(el('h3',{style:'margin:0;font-size:22px;color:var(--kc)',textContent:state.names[c]||FALLBACK[c]}));return li}));

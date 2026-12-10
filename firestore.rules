@@ -251,12 +251,13 @@ service cloud.firestore {
     match /poopLogs/{logId} {
       allow read, delete: if family();
       allow create, update: if family()
-        && logId.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}__child[123]__(am|pm)$')
+        && logId.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}__child[123]__(am|pm)2?$')
         && request.resource.data.keys().hasAll(['date', 'child', 'slot', 'result', 'by', 'at'])
         && request.resource.data.keys().hasOnly(['date', 'child', 'slot', 'result', 'by', 'at'])
         && validYmd(request.resource.data.date)
         && request.resource.data.child in ['child1', 'child2', 'child3']
-        && request.resource.data.slot in ['am', 'pm']
+        && request.resource.data.slot in ['am', 'pm', 'am2', 'pm2']
+        && !(request.resource.data.slot in ['am2', 'pm2'] && request.resource.data.result == 'none')
         && logId == request.resource.data.date + '__' + request.resource.data.child + '__' + request.resource.data.slot
         && request.resource.data.result in ['hard', 'normal', 'soft', 'none']
         && request.resource.data.by is string && request.resource.data.by.size() <= 40

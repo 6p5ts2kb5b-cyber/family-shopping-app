@@ -465,6 +465,10 @@ test('うんちチェック：形のおかしい記録は拒否', async () => {
   await assertSucceeds(setDoc(doc(db, 'poopLogs/2026-12-08__child1__am'), poopLog({ slot: 'am' })));    // 朝
   await assertFails(setDoc(doc(db, 'poopLogs/2026-12-08__child1__am'), poopLog({ slot: 'pm' })));       // 文書IDとちがう
   await assertFails(setDoc(doc(db, 'poopLogs/2026-12-08__child1__noon'), poopLog({ slot: 'noon' })));
+  await assertSucceeds(setDoc(doc(db, 'poopLogs/2026-12-08__child1__am2'), poopLog({ slot: 'am2', result: 'hard' })));   // 朝の2回目
+  await assertSucceeds(setDoc(doc(db, 'poopLogs/2026-12-08__child1__pm2'), poopLog({ slot: 'pm2', result: 'soft' })));
+  await assertFails(setDoc(doc(db, 'poopLogs/2026-12-08__child1__pm2'), poopLog({ slot: 'pm2', result: 'none' })));     // 2回目に「出なかった」はない
+  await assertFails(setDoc(doc(db, 'poopLogs/2026-12-08__child1__am3'), poopLog({ slot: 'am3' })));
   const { slot, ...noSlot } = poopLog();
   await assertFails(setDoc(doc(db, 'poopLogs/2026-12-08__child1'), noSlot));                           // 前の形では もう書けない
   await seed('poopLogs/2026-12-01__child1', { date: '2026-12-01', child: 'child1', result: 'soft', by: 'child1', at: Timestamp.now() });
