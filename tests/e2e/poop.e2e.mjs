@@ -107,23 +107,41 @@ ok(d.poopLogs['2026-12-05__child2__pm']?.result === 'normal' && !d.poopLogs['202
 await p.click('[data-p=older]');
 ok((await p.textContent('.ptable tbody tr:first-child')).includes('11/10（火）') && await p.isEnabled('[data-p=newer]'), '「前の4週」で さかのぼれる');
 await p.click('[data-p=newer]');
-// 送る・印刷
-await p.evaluate(() => { Object.defineProperty(navigator, 'share', { value: undefined, configurable: true }); });
+// 月ごとに 送る・印刷（今月がはじめに選ばれている）
+ok(await p.inputValue('select[data-p=month]') === '2026-12' && (await p.$$eval('select[data-p=month] option', (x) => x.map((e) => e.textContent))).join() === '2026年12月,2026年11月,2026年10月,2026年9月', '印刷・送る月を選べる（今月から4か月）');
+await p.evaluate(() => { Object.defineProperty(navigator, 'share', { value: undefined, configurable: true }); Object.defineProperty(navigator, 'canShare', { value: undefined, configurable: true }); });
 await p.click('[data-p=share]'); await p.waitForTimeout(200);
 const clip = await p.evaluate(() => navigator.clipboard.readText());
-ok(clip.startsWith('【うんちの記録】11/11（水）〜12/8（火）（朝・夕）') && clip.includes('12/8（火）　テ一：朝硬い・夕普通　テ二：朝―・夕出なかった　テ三：朝―・夕硬い'), '「送る」：お医者さんに見せる文章（朝・夕）');
+ok(clip.startsWith('【うんちの記録】12/1（火）〜12/31（木）（朝・夕）') && clip.includes('12/8（火）　テ一：朝硬い・夕普通　テ二：朝―・夕出なかった　テ三：朝―・夕硬い'), '「文章で送る」：その月の文章（朝・夕）');
+// 画像で送る：共有の画面（LINE など）に PNG を渡す
+await p.evaluate(() => { window.__sh = null; Object.defineProperty(navigator, 'canShare', { value: (d) => !!d?.files?.length, configurable: true }); Object.defineProperty(navigator, 'share', { value: async (d) => { const f = d.files[0]; const bmp = await createImageBitmap(f); window.__sh = { name: f.name, type: f.type, size: f.size, w: bmp.width, h: bmp.height }; }, configurable: true }); });
+await p.click('[data-p=img]'); await p.waitForTimeout(800);
+const sh = await p.evaluate(() => window.__sh);
+ok(sh && sh.type === 'image/png' && sh.name === 'うんちの記録_2026-12.png' && sh.w === 1520 && sh.h > 2000 && sh.size > 20000, `「画像で送る」：その月の PNG を共有の画面へ（${sh && `${sh.w}×${sh.h}・${Math.round(sh.size / 1024)}KB`}）`);
+// 共有の画面が出せないとき（GAS の中など）：画像を大きく出して長押しで共有
+await p.evaluate(() => { Object.defineProperty(navigator, 'canShare', { value: undefined, configurable: true }); });
+await p.click('[data-p=img]'); await p.waitForTimeout(500);
+ok(await p.isVisible('#poopImgView img') && (await p.textContent('#poopImgView')).includes('長押し') && (await p.getAttribute('#poopImgView a', 'download')) === 'うんちの記録_2026-12.png', '共有の画面が出せないときは、画像を出して「長押し」「保存」');
+ok(await noH(p), '画像の画面：はみ出さない');
+if (SHOTS) { await p.screenshot({ path: `${SHOTS}/poop-img-view.png` }); const src = await p.getAttribute('#poopImgView img', 'src'); (await import('fs')).writeFileSync(`${SHOTS}/poop-img.png`, Buffer.from(src.split(',')[1], 'base64')); }
+await p.click('#poopImgView [data-pi=close]');
+ok(await p.isHidden('#poopImgView') && await p.isVisible('#poopPage'), '閉じると一覧に戻る');
+// 印刷（月ごと）
 await p.evaluate(() => { window.print = () => { window.__pp = document.body.classList.contains('pprinting'); }; });
 await p.click('[data-p=print]');
 ok(await p.evaluate(() => window.__pp === true), '「印刷」：印刷する');
-{
-  const pr = await p.evaluate(() => { const R = document.getElementById('poopPrintRoot'); const t = R.querySelector('table'); const last = [...t.querySelectorAll('tbody tr')].pop(); return {
-    kids: [...t.querySelectorAll('thead tr:first-child .pk')].map((e) => e.textContent).join(), slots: [...t.querySelectorAll('thead tr:nth-child(2) th')].map((e) => e.textContent).join(''),
-    rows: t.querySelectorAll('tbody tr').length, first: t.querySelector('tbody tr th').textContent, last: [...last.children].map((e) => e.textContent).join('|'), sum: R.querySelector('.psumt').textContent.replace(/\s/g, '') }; });
-  ok(pr.kids === 'テ一,テ二,テ三' && pr.slots === '朝夕朝夕朝夕' && pr.rows === 28, '印刷：3人 × 朝・夕の列、28日');
-  ok(pr.first === '11/11（水）' && pr.last === '12/8（火）|硬い|普通|―|出なかった|―|硬い', `印刷：日付・曜日つき、古い日が上、硬い・普通などが朝と夕で別の列（${pr.last}）`);
-  ok(pr.sum.includes('テ三100253'), '印刷：合計（回数）も');
-  if (SHOTS) { await p.evaluate(() => document.body.classList.add('pprinting')); await p.emulateMedia({ media: 'print' }); await p.pdf({ path: `${SHOTS}/poop-print.pdf`, format: 'A4' }).catch(() => {}); await p.emulateMedia({ media: 'screen' }); await p.evaluate(() => document.body.classList.remove('pprinting')); }
-}
+const readPrint = () => p.evaluate(() => { const R = document.getElementById('poopPrintRoot'); const t = R.querySelector('table.pp'); const tr = [...t.querySelectorAll('tbody tr')]; return {
+  h1: R.querySelector('h1').textContent, kids: [...t.querySelectorAll('thead tr.kid th[colspan="2"]')].map((e) => e.textContent).slice(1).join(), slots: [...t.querySelectorAll('thead tr.sl th.am, thead tr.sl th.pm')].map((e) => e.textContent).join(''),
+  rows: tr.length, d8: [...tr[7].querySelectorAll('td')].map((e) => e.textContent).join('|'), sat: tr[4].className, cards: [...R.querySelectorAll('.pp-card')].map((e) => e.textContent.replace(/\s/g, '')) }; });
+let pr = await readPrint();
+ok(pr.h1 === '2026年12月' && pr.kids === 'テ一,テ二,テ三' && pr.slots === '朝夕朝夕朝夕' && pr.rows === 31, `印刷：12月の1日〜31日、3人 × 朝・夕（${pr.kids}）`);
+ok(pr.d8 === '8|火||硬い|普通|||出なかった|||硬い' && /\bsat\b/.test(pr.sat), `印刷：日・曜日、朝と夕の記録（${pr.d8}）`);
+ok(pr.cards[2].includes('テ三出た日1日／出なかった日2日') && pr.cards[2].includes('硬い1') && pr.cards[2].includes('出なかった2'), `印刷：子どもごとのまとめ（${pr.cards[2]}）`);
+if (SHOTS) { await p.evaluate(() => document.body.classList.add('pprinting')); await p.emulateMedia({ media: 'print' }); await p.pdf({ path: `${SHOTS}/poop-print.pdf`, format: 'A4' }).catch(() => {}); await p.emulateMedia({ media: 'screen' }); await p.evaluate(() => document.body.classList.remove('pprinting')); }
+await p.selectOption('select[data-p=month]', '2026-11');
+await p.click('[data-p=print]');
+pr = await readPrint();
+ok(pr.h1 === '2026年11月' && pr.rows === 30, '月を変えると、その月を印刷（11月＝30日）');
 if (SHOTS) await p.screenshot({ path: `${SHOTS}/poop-list.png` });
 await p.click('[data-p=close]');
 ok(await p.isHidden('#poopPage'), '閉じる');
