@@ -173,7 +173,7 @@ for (const [label, vp] of [['iPad よこ', { width: 1180, height: 820 }], ['iPad
   ok(tabs.join() === 'でんごん,タイマー,ごはん,おでかけ,とうひょう', `${label}：「ごはん」のタブ（${tabs.join('・')}）`);
   ok(await k.isVisible('#tonight') && (await k.textContent('#tonight')).includes('テストカレー'), `${label}：ゆうがたの でんごんに「きょうの ゆうごはん：テストカレー」`);
   await k.click('.tabs button[data-tool=menu]');
-  const cards = await k.$$eval('#menuWeek .mday', (x) => x.map((e) => e.textContent));
+  const cards = await k.$$eval('#menuWeek .mday', (x) => x.map((e) => e.querySelector('.when').textContent + e.querySelector('.dish').textContent));
   ok(cards.length === 7 && cards[0] === 'きょうテストカレー' && cards[1] === 'あしたテスト 焼きそば' && cards[2].includes('みてい') && cards[3].includes('みてい') && cards[4].includes('テストカレー') && cards[6].includes('テストカレー'), `${label}：1しゅうかん（7日）。きまっていない日は「みてい」（${cards.slice(0, 4).join('／')}）`);
   ok(!cards.some((t) => t.includes('テストハンバーグ')) && !cards.some((t) => t.includes('昔')), `${label}：7日より先・過去の献立は出ない`);
   ok(await k.$eval('#menuWeek .mday', (e) => e.classList.contains('today')), `${label}：きょうが めだつ`);
@@ -181,13 +181,36 @@ for (const [label, vp] of [['iPad よこ', { width: 1180, height: 820 }], ['iPad
     fit: [...document.querySelectorAll('.tabs button')].every((x) => x.scrollWidth <= x.clientWidth + 1), dish: parseFloat(getComputedStyle(document.querySelector('.mday .dish')).fontSize) }));
   ok(lay.noH && lay.tabH >= 48 && lay.fit && lay.dish >= 20, `${label}：はみ出さず、タブ（${Math.round(lay.tabH)}px）と もじ（${lay.dish}px）が 大きい`);
   if (SHOTS && label !== 'iPhone SE') await k.screenshot({ path: `${SHOTS}/dinner-kids-${label === 'iPad よこ' ? 'land' : 'port'}.png` });
+  // タブレットから きめる：日にちを おす → いちらんから えらぶ／じぶんで かく／みていに もどす
+  {
+    const DBk = () => k.evaluate(() => JSON.parse(localStorage.getItem('fakeDB')).dinnerMenus || {});
+    ok(await k.isVisible('#menuHint') && (await k.$$('#menuWeek button.mday')).length === 7, `${label}：日にちは おせる（「にちを おすと、ゆうごはんを きめられるよ」）`);
+    await k.click('#menuWeek button.mday[data-menu-day="2026-11-12"]');
+    const names = await k.$$eval('.mpick .mlist button', (x) => x.map((e) => e.textContent));
+    ok(await k.isVisible('.mpick') && (await k.textContent('.mpick h2')).includes('11/12（もく）の ゆうごはん') && names.length > 0, `${label}：メニューの いちらんが でる（${names.join('・')}）`);
+    ok(await k.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${label}：えらぶ がめんも はみ出さない`);
+    if (SHOTS && label === 'iPad よこ') await k.screenshot({ path: `${SHOTS}/dinner-kids-pick.png` });
+    await k.click(`.mpick .mlist button[data-dish="${names[0]}"]`); await k.waitForTimeout(300);
+    let dm = await DBk();
+    ok(dm['2026-11-12']?.dish === names[0] && dm['2026-11-12'].date === '2026-11-12' && Object.keys(dm['2026-11-12']).length === 2 && await k.isHidden('#menuPick') && (await k.textContent('#menuWeek [data-menu-day="2026-11-12"]')).includes(names[0]), `${label}：えらぶと きまる（${names[0]}）`);
+    await k.click('#menuWeek button.mday[data-menu-day="2026-11-13"]'); await k.fill('#menuOwn', '  テスト　オムライス '); await k.click('.mpick form button[type=submit]'); await k.waitForTimeout(300);
+    dm = await DBk();
+    ok(dm['2026-11-13']?.dish === 'テスト オムライス', `${label}：じぶんで かいて きめられる（${dm['2026-11-13']?.dish}）`);
+    await k.click('#menuWeek button.mday[data-menu-day="2026-11-13"]'); await k.click('.mpick .unset'); await k.waitForTimeout(300);
+    dm = await DBk();
+    ok(!dm['2026-11-13'] && (await k.textContent('#menuWeek [data-menu-day="2026-11-13"]')).includes('みてい'), `${label}：「みていに もどす」`);
+    const before14 = JSON.stringify((await DBk())['2026-11-14'] || null);
+    await k.click('#menuWeek button.mday[data-menu-day="2026-11-14"]'); await k.click('.mpick .mrow button:not(.unset)'); await k.waitForTimeout(200);
+    ok(await k.isHidden('#menuPick') && JSON.stringify((await DBk())['2026-11-14'] || null) === before14, `${label}：「やめる」では かわらない`);
+    await k.click('#menuWeek button.mday[data-menu-day="2026-11-12"]'); await k.click('.mpick .unset'); await k.waitForTimeout(300);   // あとの確認のため もとに もどす
+  }
   // 朝は「きょうの ゆうごはん」の行を出さない
   await k.click('.tabs button[data-tool=notes]'); await k.click('.period button[data-p=morning]'); await k.waitForTimeout(200);
   ok(await k.isHidden('#tonight'), `${label}：あさは「きょうの ゆうごはん」を出さない`);
   ok(kerr.length === 0, `${label}：エラーなし ${kerr.join(' / ')}`);
   await c.close();
 }
-// タブレットは書けない・ルールが古いときは でんごんは ふつう
+// ルールが古いときは でんごんは ふつう・ごはんは きめられない
 {
   const c = await b.newContext({ viewport: { width: 1180, height: 820 }, hasTouch: true, isMobile: true, reducedMotion: 'reduce' }); await route(c);
   const k = await c.newPage(); await k.clock.setFixedTime(new Date(2026, 10, 10, 17, 30));
@@ -197,7 +220,7 @@ for (const [label, vp] of [['iPad よこ', { width: 1180, height: 820 }], ['iPad
   ok(await k.isVisible('#cols') && (await k.textContent('#cols')).includes('テストしゅくだい') && await k.isHidden('#tonight'), 'ルールが古くても でんごんは ふつうに出る');
   await k.click('.tabs button[data-tool=menu]');
   ok(await k.isVisible('#menuNote') && (await k.textContent('#menuNote')).includes('ルール'), '「ごはん」には おうちの人への案内');
-  ok((await k.$$('#toolMenu button')).length === 0, 'タブレットの「ごはん」には ボタンが ない（見るだけ）');
+  ok((await k.$$('#toolMenu button')).length === 0, 'ルールが古いときは、タブレットの「ごはん」に ボタンを出さない（きめられない）');
   await c.close();
 }
 await b.close();

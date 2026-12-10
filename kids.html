@@ -158,6 +158,21 @@ button{font:inherit;color:inherit;cursor:pointer}
 .mday .dish{font-size:clamp(21px,2.6vw,26px);font-weight:900;color:var(--ink);overflow-wrap:anywhere;line-height:1.25}
 .mday .dish.un{color:#B9AE95;font-weight:800}
 .mday.today{border-color:#F4B942;background:#FFF4D6}.mday.today .when{color:#7A5300}
+/* ゆうごはんを えらぶ（タブレットから入力。日にちを おす → メニューの いちらんから えらぶ／じぶんで かく） */
+button.mday{font:inherit;text-align:left;cursor:pointer;width:100%;touch-action:manipulation}
+button.mday .pen{justify-self:end;font-size:14px;font-weight:800;color:var(--green)}
+.mveil{position:fixed;inset:0;z-index:60;background:rgba(30,26,16,.45)}
+.mpick{position:fixed;left:0;right:0;bottom:0;z-index:61;max-width:820px;margin:0 auto;max-height:88vh;overflow:auto;background:#fff;border-radius:24px 24px 0 0;padding:18px 18px max(18px,env(safe-area-inset-bottom));display:grid;gap:12px;box-shadow:0 -8px 30px rgba(0,0,0,.2)}
+.mpick h2{margin:0;font-size:clamp(22px,3vw,28px)}
+.mpick .mlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.mpick .mlist button{min-height:64px;border-radius:16px;border:3px solid #EFE6D2;background:#FFFDF6;font:inherit;font-size:clamp(19px,2.4vw,23px);font-weight:900;color:var(--ink);padding:6px 10px;overflow-wrap:anywhere;touch-action:manipulation}
+.mpick .mlist button[aria-pressed=true]{border-color:#F4B942;background:#FFF4D6;color:#7A5300}
+.mpick form{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
+.mpick input{min-height:60px;border-radius:14px;border:3px solid var(--line);font:inherit;font-size:20px;font-weight:700;padding:0 14px;min-width:0}
+.mpick .mrow{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.mpick .mrow button{min-height:56px;border-radius:14px;border:3px solid var(--line);background:#fff;font:inherit;font-size:19px;font-weight:800;color:var(--ink)}
+.mpick .mrow .unset{color:#9A1F18}
+.mpick .mnone{margin:0;color:var(--muted);font-size:17px;font-weight:700}
 .tonight{margin:0 0 8px;padding:8px 14px;border-radius:14px;background:#FFF4D6;border:2px solid #F4B942;font-size:clamp(19px,2.5vw,23px);font-weight:800;color:#7A5300}
 .tonight b{color:var(--ink)}
 /* ゆうがたの「きょうの おやすみ」（①はじっこ ②まんなか ③となり。毎日じゅんばんに交代） */
@@ -372,13 +387,15 @@ button{font:inherit;color:inherit;cursor:pointer}
     <div id="koBox"></div>
   </section>
 
-  <!-- ゆうごはん（1しゅうかん。おうちの ひとが アプリで きめる） -->
+  <!-- ゆうごはん（1しゅうかん。アプリでも、ここ（タブレット）からでも きめられる） -->
   <section id="toolMenu" class="tool" hidden aria-label="ゆうごはん">
     <div class="panel">
       <h2 class="mtitle">🍚 1しゅうかんの ゆうごはん</h2>
       <ol class="mweek" id="menuWeek"></ol>
+      <p class="small" id="menuHint">にちを おすと、ゆうごはんを きめられるよ</p>
       <p class="small" id="menuNote" hidden></p>
     </div>
+    <div id="menuPick" hidden></div>
   </section>
 </main>
 
@@ -391,7 +408,7 @@ import {THEMES,themeOf,splitOutings,countdown,fmtDayKids,sortSteps,stepKids,chec
 import {motifSvg} from "./lib/outing-view.js";
 import {firebaseConfig} from "./firebase-config.js?v=20261011-fix2";
 import {CHILD_IDS,boardFor,periodAt,isDone,setDone,pruneDone,toYmd,DEFAULT_EVENING_FROM} from "./lib/kid-notices.js";
-import {daysFrom,menuMap} from "./lib/dinner.js";
+import {daysFrom,menuMap,menuRecord,cleanDish,sortDishes,DISH_MAX} from "./lib/dinner.js";
 import {installMotion,enableRipple,enter,bump,shake,play,burst,burstAt} from "./lib/motion.js";
 import {bedOrder,normBedShift,BED_SPOTS,normDepart,shiftDepart,departLabel,departState,departPlan,departText,clockAngles,sectorPath,wedgePathCCW,wedgePath as dialWedge,VOTERS,rotationOrder,nextInOrder,clampMinutes,startTimer,pauseTimer,resumeTimer,remainingMs,isRunning,formatClock,shownMs,dialFraction,wedgePath,startPrep,PREP_MIN,createPoll,castVote,tally,winners,pickRandom,MAX_CHOICES,TIMER_DEFAULT} from "./lib/kid-tools.js";
 
@@ -563,12 +580,51 @@ const dayLabel=(ymd,i)=>{if(i===0)return 'きょう';if(i===1)return 'あした'
 function drawMenu(){
   const days=daysFrom(toYmd(now()),7);
   $('menuWeek').replaceChildren(...days.map((d,i)=>{const dish=dinner[d]||'';
-    const li=el('li',{className:'mday'+(i===0?' today':'')});
-    li.append(el('span',{className:'when',textContent:dayLabel(d,i)}),el('span',{className:'dish'+(dish?'':' un'),textContent:dish||'みてい'}));
-    li.setAttribute('aria-label',`${dayLabel(d,i)}の ゆうごはん：${dish||'みてい'}`);return li}));
+    if(dinnerErr){const li=el('li',{className:'mday'+(i===0?' today':'')});li.append(el('span',{className:'when',textContent:dayLabel(d,i)}),el('span',{className:'dish un',textContent:'みてい'}));return li}   // よめないときは きめられない
+    const li=el('li',{});
+    const b=el('button',{type:'button',className:'mday'+(i===0?' today':'')});b.dataset.menuDay=d;
+    b.append(el('span',{className:'when',textContent:dayLabel(d,i)}),el('span',{className:'dish'+(dish?'':' un'),textContent:dish||'みてい'}),el('span',{className:'pen',textContent:dish?'かえる ›':'きめる ›'}));
+    b.setAttribute('aria-label',`${dayLabel(d,i)}の ゆうごはん：${dish||'みてい'}。おすと きめられます`);
+    b.addEventListener('click',()=>openMenuPick(d,i));li.append(b);return li}));
+  $('menuHint').hidden=!!dinnerErr;
   $('menuNote').hidden=!dinnerErr;
   $('menuNote').textContent=dinnerErr==='permission-denied'?'おうちの ひとへ：こんだてを だすには、Firebaseの ルールの こうしんが ひつようです（設定ページの手順で1回だけ）。':'こんだてを よみこめませんでした。';
 }
+// ゆうごはんを えらぶ：メニューの いちらん（dinnerDishes）から、または じぶんで かく
+let dishes=[];
+const mp={day:'',i:0};
+function closeMenuPick(){$('menuPick').hidden=true;$('menuPick').replaceChildren();mp.day=''}
+function openMenuPick(day,i){mp.day=day;mp.i=i;drawMenuPick();$('menuPick').hidden=false;$('menuPick').querySelector('.mpick')?.focus()}
+function drawMenuPick(){
+  if(!mp.day)return;
+  const day=mp.day,cur=dinner[day]||'';
+  const box=el('section',{className:'mpick',role:'dialog',ariaLabel:`${dayLabel(day,mp.i)}の ゆうごはんを きめる`,tabIndex:-1});
+  box.append(el('h2',{textContent:`🍚 ${dayLabel(day,mp.i)}の ゆうごはん`}));
+  const list=sortDishes(dishes);
+  if(list.length){const g=el('div',{className:'mlist'});for(const x of list){const b=el('button',{type:'button',textContent:x.name});b.dataset.dish=x.name;b.setAttribute('aria-pressed',cur===x.name);b.addEventListener('click',()=>pickDinner(day,x.name));g.append(b)}box.append(g)}
+  else box.append(el('p',{className:'mnone',textContent:'メニューの いちらんは まだ ないよ。したに かいてね。'}));
+  const inp=el('input',{type:'text',maxLength:DISH_MAX,placeholder:'じぶんで かく（れい：カレー）',ariaLabel:'ゆうごはんを じぶんで かく'});inp.id='menuOwn';
+  const f=el('form',{},inp,el('button',{type:'submit',className:'big-btn',textContent:'きめる'}));
+  f.addEventListener('submit',e=>{e.preventDefault();const v=cleanDish(inp.value);if(v)pickDinner(day,v)});box.append(f);
+  const row=el('div',{className:'mrow'});
+  if(cur){const u=el('button',{type:'button',className:'unset',textContent:'みていに もどす'});u.addEventListener('click',()=>unsetDinner(day));row.append(u)}
+  const c=el('button',{type:'button',textContent:'やめる'});c.addEventListener('click',closeMenuPick);row.append(c);box.append(row);
+  const veil=el('div',{className:'mveil'});veil.addEventListener('click',closeMenuPick);
+  $('menuPick').replaceChildren(veil,box);
+}
+function pickDinner(day,dish){
+  const prev=dinner[day]||'';closeMenuPick();
+  if(prev===dish)return;
+  dinner={...dinner,[day]:dish};drawMenu();drawTonight();
+  setDoc(doc(db,'dinnerMenus',day),menuRecord(day,dish)).catch(e=>{console.warn('dinner',e?.code);const m={...dinner};if(prev)m[day]=prev;else delete m[day];dinner=m;drawMenu();drawTonight();setConn('err','ゆうごはんを おくれませんでした')});
+  const t=document.querySelector(`[data-menu-day="${day}"]`);if(t)burstAt(t,{count:24,spread:140})
+}
+function unsetDinner(day){
+  const prev=dinner[day]||'';closeMenuPick();if(!prev)return;
+  const m={...dinner};delete m[day];dinner=m;drawMenu();drawTonight();
+  deleteDoc(doc(db,'dinnerMenus',day)).catch(e=>{console.warn('dinner',e?.code);dinner={...dinner,[day]:prev};drawMenu();drawTonight();setConn('err','ゆうごはんを けせませんでした')});
+}
+addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('menuPick').hidden)closeMenuPick()});
 // ゆうがたの でんごんの うえに「きょうの ゆうごはん」
 function drawTonight(){
   const dish=dinner[toYmd(now())]||'',show=!!dish&&currentPeriod()==='evening';
@@ -601,6 +657,7 @@ function startBoard(){
   state.subs.push(onSnapshot(doc(db,'kidSettings','board'),snap=>{const v=snap.exists()?snap.data():{};state.board={pause:v.pause||'',eveningFrom:v.eveningFrom||DEFAULT_EVENING_FROM};render()},onErr));
   state.subs.push(onSnapshot(doc(db,'familySettings','children'),snap=>{state.names={...FALLBACK,...(snap.exists()?snap.data():{})};render()},onErr));
   subDinner();
+  state.subs.push(onSnapshot(collection(db,'dinnerDishes'),snap=>{dishes=snap.docs.map(d=>({id:d.id,...d.data()}));if(mp.day)drawMenuPick()},e=>console.warn('dishes',e?.code)));
   subOutings();
   subPoop();
 }
