@@ -114,7 +114,16 @@ const clip = await p.evaluate(() => navigator.clipboard.readText());
 ok(clip.startsWith('【うんちの記録】11/11（水）〜12/8（火）（朝・夕）') && clip.includes('12/8（火）　テ一：朝硬い・夕普通　テ二：朝―・夕出なかった　テ三：朝―・夕硬い'), '「送る」：お医者さんに見せる文章（朝・夕）');
 await p.evaluate(() => { window.print = () => { window.__pp = document.body.classList.contains('pprinting'); }; });
 await p.click('[data-p=print]');
-ok(await p.evaluate(() => window.__pp === true) && (await p.textContent('#poopPrintRoot')).includes('硬い／普通'), '「印刷」：表を印刷（朝／夕）');
+ok(await p.evaluate(() => window.__pp === true), '「印刷」：印刷する');
+{
+  const pr = await p.evaluate(() => { const R = document.getElementById('poopPrintRoot'); const t = R.querySelector('table'); const last = [...t.querySelectorAll('tbody tr')].pop(); return {
+    kids: [...t.querySelectorAll('thead tr:first-child .pk')].map((e) => e.textContent).join(), slots: [...t.querySelectorAll('thead tr:nth-child(2) th')].map((e) => e.textContent).join(''),
+    rows: t.querySelectorAll('tbody tr').length, first: t.querySelector('tbody tr th').textContent, last: [...last.children].map((e) => e.textContent).join('|'), sum: R.querySelector('.psumt').textContent.replace(/\s/g, '') }; });
+  ok(pr.kids === 'テ一,テ二,テ三' && pr.slots === '朝夕朝夕朝夕' && pr.rows === 28, '印刷：3人 × 朝・夕の列、28日');
+  ok(pr.first === '11/11（水）' && pr.last === '12/8（火）|硬い|普通|―|出なかった|―|硬い', `印刷：日付・曜日つき、古い日が上、硬い・普通などが朝と夕で別の列（${pr.last}）`);
+  ok(pr.sum.includes('テ三100253'), '印刷：合計（回数）も');
+  if (SHOTS) { await p.evaluate(() => document.body.classList.add('pprinting')); await p.emulateMedia({ media: 'print' }); await p.pdf({ path: `${SHOTS}/poop-print.pdf`, format: 'A4' }).catch(() => {}); await p.emulateMedia({ media: 'screen' }); await p.evaluate(() => document.body.classList.remove('pprinting')); }
+}
 if (SHOTS) await p.screenshot({ path: `${SHOTS}/poop-list.png` });
 await p.click('[data-p=close]');
 ok(await p.isHidden('#poopPage'), '閉じる');
