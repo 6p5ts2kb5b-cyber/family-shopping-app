@@ -1753,7 +1753,7 @@ $('kidsUrlCopy').addEventListener('click',async()=>{try{await navigator.clipboar
 outings=installOutings({store:firestoreStore(db,{collection,doc,onSnapshot,setDoc,writeBatch,serverTimestamp},write),toast,mount:$('outingCard'),
   names:()=>({...(names.parents||{}),...(names.children||{})}),user:()=>user?.email||'',today});
 // うんちチェック（lib/poop-view.js）：12週間ぶんだけ読む
-poop=installPoop({store:firestorePoopStore(db,{collection,doc,onSnapshot,setDoc,deleteDoc,serverTimestamp,query,where},write,()=>addDaysYmd(today(),-84)),toast,mount:$('poopCard'),
+poop=installPoop({store:firestorePoopStore(db,{collection,doc,onSnapshot,setDoc,deleteDoc,serverTimestamp,query,where},write,()=>addDaysYmd(today(),-125)),toast,mount:$('poopCard'),
   names:()=>({...(names.children||{})}),user:()=>user?.email||'',today});
 function subscribeKids(){
   const deny=what=>e=>{console.warn(what,e?.code);if(e?.code==='permission-denied'){kidRulesOk=false;if(tab==='notes')drawNotes()}};
