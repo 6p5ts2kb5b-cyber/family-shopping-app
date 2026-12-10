@@ -84,6 +84,23 @@ await k.waitForTimeout(300);
 ok(await k.getAttribute('.kid[data-child=child2] button[data-poop=none]', 'aria-pressed') === 'true', '親が押した記録がタブレットにも出る');
 ok(await noH(p), 'スマホ：はみ出さない');
 if (SHOTS) { await p.locator('#poopCard').scrollIntoViewIfNeeded(); await p.screenshot({ path: `${SHOTS}/poop-card.png` }); }
+// 過ぎた日：カードの「‹ 前の日」で、一覧を開かずに入れられる
+ok(await p.isDisabled('#poopCard [data-p=nextday]') && (await p.textContent('#poopCard .pdl')).includes('12/8（火）今日'), 'カード：はじめは今日（次の日は押せない）');
+await p.click('#poopCard [data-p=prevday]');
+ok((await p.textContent('#poopCard .pdl')).includes('12/7（月）きのうの分を入力中') && await p.isVisible('#poopCard [data-p=today]') && await p.getAttribute('#poopCard [data-c=child3][data-s=pm][data-r=none]', 'aria-pressed') === 'true', 'カード：「前の日」で きのうの記録が出る');
+await p.click('#poopCard [data-c=child1][data-s=am][data-r=soft]'); await p.waitForTimeout(300);
+d = await DB(p);
+ok(d.poopLogs['2026-12-07__child1__am']?.result === 'soft' && d.poopLogs['2026-12-07__child1__am'].by === 'p:ownerT1' && (await p.textContent('#poopCard .pdl')).includes('12/7'), 'カード：きのうの朝を親が入れられる（そのまま きのうのまま）');
+await p.click('#poopCard [data-p=prevday]');
+ok((await p.textContent('#poopCard .pdl')).includes('12/6（日）おととい'), 'カード：さらに前の日へ');
+await p.click('#poopCard [data-p=today]');
+ok((await p.textContent('#poopCard .pdl')).includes('12/8（火）今日') && !(await p.isVisible('#poopCard [data-p=today]')), 'カード：「今日にもどる」');
+await p.click('#poopCard [data-p=prevday]');
+if (SHOTS) { await p.locator('#poopCard').scrollIntoViewIfNeeded(); await p.screenshot({ path: `${SHOTS}/poop-card-past.png` }); }
+await p.click('#poopCard [data-p=nextday]');
+ok(await noH(p), 'カード：はみ出さない');
+await p.evaluate((id) => { const dd = JSON.parse(localStorage.getItem('fakeDB')); delete dd.poopLogs[id]; localStorage.setItem('fakeDB', JSON.stringify(dd)); }, '2026-12-07__child1__am'); // あとの数のため元に戻す
+await p.reload(); await p.click('#login').catch(() => {}); await p.waitForTimeout(600);
 // 一覧
 await p.click('#poopCard [data-p=open]');
 const rows = await p.$$eval('.ptable tbody tr', (x) => x.length);
