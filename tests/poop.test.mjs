@@ -1,7 +1,7 @@
 // うんちチェック：画面に依存しない関数のテスト（朝・夕の2回）
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { POOP, POOP_RESULTS, SLOT, poopId, poopMap, poopDoc, poopRows, poopCounts, noneStreak, poopText, dayResult, slotOf, addDays, fmtDay } from '../lib/poop.js';
+import { slotText, POOP, POOP_RESULTS, SLOT, poopId, poopMap, poopDoc, poopRows, poopCounts, noneStreak, poopText, dayResult, slotOf, addDays, fmtDay } from '../lib/poop.js';
 
 test('選べるのは 硬い・普通・柔らかい・出なかった（子ども用はひらがな）', () => {
   assert.deepEqual(POOP_RESULTS.map((r) => POOP[r].label), ['硬い', '普通', '柔らかい', '出なかった']);
@@ -30,7 +30,7 @@ test('一覧・合計（回数）', () => {
   const m = { '2026-12-08__child1__am': 'hard', '2026-12-08__child1__pm': 'normal', '2026-12-01__child3__pm': 'none' };
   const rows = poopRows(m, '2026-12-08', 28);
   assert.equal(rows.length, 28); assert.equal(rows[0].date, '2026-12-08'); assert.equal(rows[27].date, '2026-11-11');
-  assert.deepEqual(rows[0].cells.child1, { am: 'hard', pm: 'normal' }); assert.deepEqual(rows[7].cells.child3, { am: '', pm: 'none' });
+  assert.deepEqual(rows[0].cells.child1, { am: 'hard', am2: '', pm: 'normal', pm2: '' }); assert.deepEqual(rows[7].cells.child3, { am: '', am2: '', pm: 'none', pm2: '' });
   const c = poopCounts(rows);
   assert.deepEqual(c.child1, { hard: 1, normal: 1, soft: 0, none: 0, blank: 54 });
   assert.equal(dayResult({ am: 'none', pm: 'soft' }), 'out'); assert.equal(dayResult({ am: 'none', pm: '' }), 'none'); assert.equal(dayResult({ am: '', pm: '' }), '');
@@ -49,4 +49,16 @@ test('お医者さんに見せる文章（朝・夕）', () => {
   assert.match(t, /^【うんちの記録】12\/2（水）〜12\/8（火）（朝・夕）/);
   assert.match(t, /12\/8（火）　テ一：朝硬い・夕―　テ二：朝―・夕―　テ三：朝―・夕―/);
   assert.match(t, /テ二：硬い 0・普通 0・柔らかい 0・出なかった 1・記録なし 13/);
+});
+
+test('朝・夕に2回（2回目は硬い・普通・柔らかい だけ）', () => {
+  assert.equal(poopId('2026-12-08', 'child1', 'am2'), '2026-12-08__child1__am2');
+  assert.deepEqual(poopDoc('2026-12-08', 'child1', 'am2', 'soft', 'x'), { date: '2026-12-08', child: 'child1', slot: 'am2', result: 'soft', by: 'x' });
+  assert.equal(poopDoc('2026-12-08', 'child1', 'pm2', 'none'), null);
+  const m = poopMap([{ date: '2026-12-08', child: 'child1', slot: 'am', result: 'normal' }, { date: '2026-12-08', child: 'child1', slot: 'am2', result: 'hard' }, { date: '2026-12-08', child: 'child1', slot: 'pm2', result: 'none' }]);
+  assert.deepEqual(m, { '2026-12-08__child1__am': 'normal', '2026-12-08__child1__am2': 'hard' });
+  const rows = poopRows(m, '2026-12-08', 1);
+  assert.equal(slotText(rows[0].cells.child1, 'am'), '普通＋硬い'); assert.equal(slotText(rows[0].cells.child1, 'pm'), '');
+  assert.deepEqual(poopCounts(rows).child1, { hard: 1, normal: 1, soft: 0, none: 0, blank: 1 });
+  assert.match(poopText(rows, { child1: 'テ一' }), /テ一：朝普通＋硬い・夕―/);
 });

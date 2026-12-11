@@ -49,6 +49,17 @@ await k.click('.kid[data-child=child1] .donebtn'); await k.waitForTimeout(200);
 ok(await k.isVisible('.kid[data-child=child1] .all') && (await k.textContent('.kid[data-child=child1] .count')) === '2 / 2 できた', 'でんごんとうんちチェックで「ぜんぶできた！」');
 ok(await noH(k), 'はみ出さない');
 if (SHOTS) await k.screenshot({ path: `${SHOTS}/poop-kids.png` });
+// ゆうがたに2かい：「＋もう1かい」で2かいめ
+ok(await k.isVisible('.kid[data-child=child1] .poopli .more') && !(await k.isVisible('.kid[data-child=child2] .poopli .more')), '「でた」子だけに「＋もう1かい」');
+await k.click('.kid[data-child=child1] .poopli .more');
+ok(await k.locator('.kid[data-child=child1] .p2 button[data-poop2]').count() === 3 && (await k.textContent('.kid[data-child=child1] .p2')).includes('2かいめ'), '2かいめは かたい・ふつう・やわらかい の3つ');
+await k.click('.kid[data-child=child1] .p2 button[data-poop2=hard]'); await k.waitForTimeout(300);
+d = await DB(k);
+ok(d.poopLogs['2026-12-08__child1__pm2']?.result === 'hard' && d.poopLogs['2026-12-08__child1__pm2'].slot === 'pm2' && (await k.textContent('.kid[data-child=child1] .poopli .pq small')) === 'ふつう＋かたい', '2かいめを記録（ふつう＋かたい）');
+ok((await k.textContent('.kid[data-child=child1] .count')) === '2 / 2 できた', '2かいめは できたの数を ふやさない');
+if (SHOTS) await k.screenshot({ path: `${SHOTS}/poop-kids-twice.png` });
+await k.click('.kid[data-child=child1] .p2 .x'); await k.waitForTimeout(300);
+ok(!(await DB(k)).poopLogs['2026-12-08__child1__pm2'] && !(await k.isVisible('.kid[data-child=child1] .p2')), '2かいめを けせる');
 // あさ：べつの記録
 await k.click('.period button[data-p=morning]'); await k.waitForTimeout(200);
 ok(await k.locator('.kid .poopli').count() === 3 && (await k.textContent('.kid[data-child=child1] .list li:first-child')).includes('あさの うんち でた？'), 'あさにも「あさの うんち でた？」');
@@ -162,6 +173,28 @@ ok(pr.h1 === '2026年11月' && pr.rows === 30, '月を変えると、その月�
 if (SHOTS) await p.screenshot({ path: `${SHOTS}/poop-list.png` });
 await p.click('[data-p=close]');
 ok(await p.isHidden('#poopPage'), '閉じる');
+// 親：朝・夕に2回
+await p.click('#poopCard [data-p=add2][data-k="2026-12-08__child1__am2"]');
+ok(await p.locator('#poopCard .pslot.two').count() === 1 && await p.locator('#poopCard .pslot.two [data-p=set]').count() === 3, '親：「＋朝の2回目」で2回目の行（硬い・普通・柔らかい）');
+await p.click('#poopCard .pslot.two [data-s=am2][data-r=normal]'); await p.waitForTimeout(300);
+d = await DB(p);
+ok(d.poopLogs['2026-12-08__child1__am2']?.result === 'normal' && d.poopLogs['2026-12-08__child1__am2'].by === 'p:ownerT1', '親：朝の2回目を記録');
+if (SHOTS) { await p.locator('#poopCard').scrollIntoViewIfNeeded(); await p.screenshot({ path: `${SHOTS}/poop-card-twice.png` }); }
+await p.click('#poopCard [data-p=open]');
+ok((await p.textContent('.ptable tbody tr:first-child td:nth-child(2) [data-s=am]')).includes('硬い＋普通'), '一覧：2回は「硬い＋普通」');
+await p.click('.ptable tbody tr:first-child td:nth-child(2) [data-s=pm]');
+ok(await p.locator('.pchoose [data-p=pick2]').count() === 3, '一覧のマスからも2回目を入れられる');
+await p.click('.pchoose [data-p=pick2][data-r=soft]'); await p.waitForTimeout(300);
+ok((await DB(p)).poopLogs['2026-12-08__child1__pm2']?.result === 'soft' && (await p.textContent('.ptable tbody tr:first-child td:nth-child(2) [data-s=pm]')).includes('普通＋柔らかい'), '一覧：夕の2回目');
+await p.evaluate(() => { window.print = () => {}; }); await p.selectOption('select[data-p=month]', '2026-12'); await p.click('[data-p=print]');
+ok((await p.evaluate(() => [...document.querySelectorAll('#poopPrintRoot tbody tr')[7].querySelectorAll('td')].map((e) => e.textContent).slice(3, 5).join('|'))) === '硬い＋普通|普通＋柔らかい', '印刷にも2回目');
+await p.evaluate(() => { Object.defineProperty(navigator, 'canShare', { value: undefined, configurable: true }); Object.defineProperty(navigator, 'share', { value: undefined, configurable: true }); });
+await p.click('[data-p=share]'); await p.waitForTimeout(200);
+ok((await p.evaluate(() => navigator.clipboard.readText())).includes('テ一：朝硬い＋普通・夕普通＋柔らかい'), '文章にも2回目');
+await p.click('[data-p=close]');
+await p.click('#poopCard [data-c=child1][data-s=am][data-r=none]'); await p.waitForTimeout(400);
+d = await DB(p);
+ok(d.poopLogs['2026-12-08__child1__am']?.result === 'none' && !d.poopLogs['2026-12-08__child1__am2'] && await p.locator('#poopCard .pslot.two [data-s=am2]').count() === 0 && !(await p.isVisible('#poopCard [data-p=add2][data-k="2026-12-08__child1__am2"]')), '1回目を「出なかった」にすると、2回目は消える');
 // 2日出ていないお知らせ
 await k.evaluate(() => { const dd = JSON.parse(localStorage.getItem('fakeDB')); delete dd.poopLogs['2026-12-08__child3__pm']; localStorage.setItem('fakeDB', JSON.stringify(dd)); });   // 別の端末で消した
 await p.waitForTimeout(400);
