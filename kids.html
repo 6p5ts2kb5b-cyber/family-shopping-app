@@ -452,7 +452,7 @@ try{db=initializeFirestore(app,{localCache:persistentLocalCache({tabManager:pers
 const $=id=>document.getElementById(id);
 const el=(tag,props={},...kids)=>{const n=Object.assign(document.createElement(tag),props);n.append(...kids);return n};
 // うんちチェック（あさ・ゆうがた それぞれの やること）
-const poop={map:{},err:'',unsub:null,from:'',show2:new Set()};   // show2：「もう1かい」を開いた子（その日・その時間）
+const poop={map:{},err:'',unsub:null,from:'',show2:new Set()};
 const store=(()=>{try{const k='__kids_t';localStorage.setItem(k,'1');localStorage.removeItem(k);return localStorage}catch{return null}})();
 const DOWS=['にち','げつ','か','すい','もく','きん','ど'];
 const FALLBACK={child1:'1ばんめ',child2:'2ばんめ',child3:'3ばんめ'};
@@ -515,10 +515,8 @@ function render(){
   const poopItem=c=>{
     const cur=poop.map[pid(c)]||'';
     const li=el('li',{className:'poopli'+(cur?' done':'')+(slot==='am'?' compact':'')});li.dataset.child=c;li.dataset.key=c+':poop';
-    const s2=SECOND[slot],id2=poopId(today,c,s2),cur2=poop.map[id2]||'',open2=cur&&cur!=='none'&&(cur2||poop.show2.has(id2));
+    const s2=SECOND[slot],id2=poopId(today,c,s2),cur2=poop.map[id2]||'',open2=cur&&cur!=='none';   // 1かいめが「でた」なら、2かいめの ぎょうを いつも だす
     const pq=el('p',{className:'pq'},el('span',{textContent:SLOT[slot].kids+'の うんち でた？ '}),el('small',{textContent:cur?POOP[cur].kids+(cur2?'＋'+POOP[cur2].kids:''):''}));
-    // 1かいめが「でた」なら「＋もう1かい」（2かいめ）
-    if(cur&&cur!=='none'&&!open2&&!poop.err){const m=el('button',{type:'button',className:'more',textContent:'＋もう1かい'});m.dataset.poopMore=c;m.addEventListener('click',()=>{poop.show2.add(id2);render()});pq.append(m)}
     li.append(pq);
     if(poop.err){li.append(el('p',{className:'perr',textContent:poop.err==='permission-denied'?'おうちの ひとへ：ルールの こうしんが ひつようです':'いまは つかえません'}));return li}
     const box=el('div',{className:'poopbtns',role:'group',ariaLabel:(state.names[c]||FALLBACK[c])+'の うんち'});
@@ -550,7 +548,7 @@ function render(){
       }
       const x=el('button',{type:'button',className:'x',textContent:'×',ariaLabel:'2かいめを けす'});x.dataset.poop2x=c;
       x.addEventListener('click',()=>{poop.show2.delete(id2);if(cur2){const m={...poop.map};delete m[id2];poop.map=m;deleteDoc(doc(db,'poopLogs',id2)).catch(e=>console.warn('poop',e?.code))}render()});
-      row.append(x);li.append(row);
+      if(cur2)row.append(x);else row.append(el('span',{ariaHidden:'true'}));li.append(row);
     }
     return li;
   };
