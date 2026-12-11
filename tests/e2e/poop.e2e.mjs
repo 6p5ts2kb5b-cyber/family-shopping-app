@@ -50,16 +50,15 @@ ok(await k.isVisible('.kid[data-child=child1] .all') && (await k.textContent('.k
 ok(await noH(k), 'はみ出さない');
 if (SHOTS) await k.screenshot({ path: `${SHOTS}/poop-kids.png` });
 // ゆうがたに2かい：「＋もう1かい」で2かいめ
-ok(await k.isVisible('.kid[data-child=child1] .poopli .more') && !(await k.isVisible('.kid[data-child=child2] .poopli .more')), '「でた」子だけに「＋もう1かい」');
-await k.click('.kid[data-child=child1] .poopli .more');
-ok(await k.locator('.kid[data-child=child1] .p2 button[data-poop2]').count() === 3 && (await k.textContent('.kid[data-child=child1] .p2')).includes('2かいめ'), '2かいめは かたい・ふつう・やわらかい の3つ');
+ok(await k.isVisible('.kid[data-child=child1] .p2') && !(await k.isVisible('.kid[data-child=child2] .p2')), '「でた」子には、2かいめの ぎょうが すぐ でる（おす ひつようなし）');
+ok(await k.locator('.kid[data-child=child1] .p2 button[data-poop2]').count() === 3 && (await k.textContent('.kid[data-child=child1] .p2')).includes('2かいめ') && !(await k.isVisible('.kid[data-child=child1] .p2 .x')), '2かいめは かたい・ふつう・やわらかい の3つ（まだ ないときは × なし）');
 await k.click('.kid[data-child=child1] .p2 button[data-poop2=hard]'); await k.waitForTimeout(300);
 d = await DB(k);
 ok(d.poopLogs['2026-12-08__child1__pm2']?.result === 'hard' && d.poopLogs['2026-12-08__child1__pm2'].slot === 'pm2' && (await k.textContent('.kid[data-child=child1] .poopli .pq small')) === 'ふつう＋かたい', '2かいめを記録（ふつう＋かたい）');
 ok((await k.textContent('.kid[data-child=child1] .count')) === '2 / 2 できた', '2かいめは できたの数を ふやさない');
 if (SHOTS) await k.screenshot({ path: `${SHOTS}/poop-kids-twice.png` });
 await k.click('.kid[data-child=child1] .p2 .x'); await k.waitForTimeout(300);
-ok(!(await DB(k)).poopLogs['2026-12-08__child1__pm2'] && !(await k.isVisible('.kid[data-child=child1] .p2')), '2かいめを けせる');
+ok(!(await DB(k)).poopLogs['2026-12-08__child1__pm2'] && await k.locator('.kid[data-child=child1] .p2 [aria-pressed=true]').count() === 0, '2かいめを けせる');
 // あさ：べつの記録
 await k.click('.period button[data-p=morning]'); await k.waitForTimeout(200);
 ok(await k.locator('.kid .poopli').count() === 3 && (await k.textContent('.kid[data-child=child1] .list li:first-child')).includes('あさの うんち でた？'), 'あさにも「あさの うんち でた？」');
@@ -86,7 +85,7 @@ await p.setViewportSize({ width: 390, height: 844 });
 await p.clock.setFixedTime(EVE);
 await p.goto(BASE + 'app.html'); await p.evaluate(() => sessionStorage.setItem('nextUid', 'ownerT1')); await p.reload(); await p.click('#login'); await p.waitForTimeout(600);
 const card = await p.textContent('#poopCard');
-ok(card.includes('うんちチェック') && card.includes('12/8（火）') && card.includes('テ一') && card.includes('テ三') && await p.locator('#poopCard .pslot').count() === 6, '今日の画面に「うんちチェック」（3人 × 朝・夕）');
+ok(card.includes('うんちチェック') && card.includes('12/8（火）') && card.includes('テ一') && card.includes('テ三') && await p.locator('#poopCard .pslot:not(.two)').count() === 6, '今日の画面に「うんちチェック」（3人 × 朝・夕）');
 ok(await p.getAttribute('#poopCard [data-c=child1][data-s=am][data-r=hard]', 'aria-pressed') === 'true' && await p.getAttribute('#poopCard [data-c=child1][data-s=pm][data-r=normal]', 'aria-pressed') === 'true' && await p.getAttribute('#poopCard [data-c=child3][data-s=pm][data-r=hard]', 'aria-pressed') === 'true', 'タブレットで押した朝・夕の記録が親のアプリに出る');
 await p.click('#poopCard [data-c=child2][data-s=pm][data-r=none]'); await p.waitForTimeout(300);
 d = await DB(p);
@@ -174,8 +173,8 @@ if (SHOTS) await p.screenshot({ path: `${SHOTS}/poop-list.png` });
 await p.click('[data-p=close]');
 ok(await p.isHidden('#poopPage'), '閉じる');
 // 親：朝・夕に2回
-await p.click('#poopCard [data-p=add2][data-k="2026-12-08__child1__am2"]');
-ok(await p.locator('#poopCard .pslot.two').count() === 1 && await p.locator('#poopCard .pslot.two [data-p=set]').count() === 3, '親：「＋朝の2回目」で2回目の行（硬い・普通・柔らかい）');
+ok(await p.locator('#poopCard .pslot.two').count() === 6 && await p.locator('#poopCard .pslot.two [data-c=child1][data-s=am2][data-p=set]').count() === 3, '親：朝・夕それぞれに「2回目」の行が いつも ある（3人 × 2）');
+ok(await p.isEnabled('#poopCard [data-c=child1][data-s=am2][data-r=normal]') && await p.isDisabled('#poopCard [data-c=child2][data-s=am2][data-r=normal]') && await p.isDisabled('#poopCard [data-c=child2][data-s=pm2][data-r=normal]'), '親：2回目は 1回目が出たときだけ押せる（まだ・出なかった は押せない）');
 await p.click('#poopCard .pslot.two [data-s=am2][data-r=normal]'); await p.waitForTimeout(300);
 d = await DB(p);
 ok(d.poopLogs['2026-12-08__child1__am2']?.result === 'normal' && d.poopLogs['2026-12-08__child1__am2'].by === 'p:ownerT1', '親：朝の2回目を記録');
@@ -194,7 +193,7 @@ ok((await p.evaluate(() => navigator.clipboard.readText())).includes('テ一：�
 await p.click('[data-p=close]');
 await p.click('#poopCard [data-c=child1][data-s=am][data-r=none]'); await p.waitForTimeout(400);
 d = await DB(p);
-ok(d.poopLogs['2026-12-08__child1__am']?.result === 'none' && !d.poopLogs['2026-12-08__child1__am2'] && await p.locator('#poopCard .pslot.two [data-s=am2]').count() === 0 && !(await p.isVisible('#poopCard [data-p=add2][data-k="2026-12-08__child1__am2"]')), '1回目を「出なかった」にすると、2回目は消える');
+ok(d.poopLogs['2026-12-08__child1__am']?.result === 'none' && !d.poopLogs['2026-12-08__child1__am2'] && await p.isDisabled('#poopCard [data-c=child1][data-s=am2][data-r=normal]'), '1回目を「出なかった」にすると、2回目は消えて押せなくなる');
 // 2日出ていないお知らせ
 await k.evaluate(() => { const dd = JSON.parse(localStorage.getItem('fakeDB')); delete dd.poopLogs['2026-12-08__child3__pm']; localStorage.setItem('fakeDB', JSON.stringify(dd)); });   // 別の端末で消した
 await p.waitForTimeout(400);
