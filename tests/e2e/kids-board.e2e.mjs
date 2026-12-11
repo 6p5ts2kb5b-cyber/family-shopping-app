@@ -83,7 +83,7 @@ const colText = (p, c) => p.textContent(`.kid[data-child=${c}]`);
   ok(![c1, c2, c3].some((t) => t.includes('テスト宿題') || t.includes('テスト止めた')), '夕方の伝言・止めた伝言は出ない');
   const boxes = await kid.$$eval('.kid', (x) => x.map((e) => e.getBoundingClientRect()).map((r) => ({ x: r.x, y: r.y })));
   ok(boxes[0].x < boxes[1].x && boxes[1].x < boxes[2].x && Math.abs(boxes[0].y - boxes[2].y) < 2, 'iPad横：3人が横3列');
-  ok(await kid.locator('a').count() === 1 && await kid.getAttribute('a', 'href') === './app.html' && !(await kid.textContent('body')).includes('買い物') && !(await kid.textContent('body')).includes('テスト牛乳'), '買い物・予定の内容は出ない（リンクは「おとなの画面へ」だけ）');
+  ok(await kid.locator('a').count() === 1 && await kid.getAttribute('a', 'href') === './app.html' && !(await kid.textContent('#toolNotes')).includes('テスト牛乳') && await kid.isHidden('#toolShop'), 'でんごんには 買い物・予定の内容は出ない（買い物は「かいもの」タブだけ。リンクは「おとなの画面へ」だけ）');
 
   // ---- できた！ ----
   await kid.click('.kid[data-child=child1] .poopbtns button[data-poop=normal]'); await kid.waitForTimeout(300);   // あさの うんちチェック（サーバーに保存）

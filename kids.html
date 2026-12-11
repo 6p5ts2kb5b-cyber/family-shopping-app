@@ -114,11 +114,11 @@ button{font:inherit;color:inherit;cursor:pointer}
 .retry{min-height:56px;padding:0 24px;border:0;border-radius:16px;background:var(--green);color:#fff;font-size:20px;font-weight:800;margin-top:10px}
 .small{font-size:15px!important}
 /* でんごん・タイマー・とうひょうの切り替え */
-.tabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin:6px 0 8px}
+.tabs{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin:6px 0 8px}
 .tabs button{min-height:52px;border:3px solid transparent;border-radius:14px;background:#fff;font-size:clamp(18px,2.4vw,22px);font-weight:900;color:var(--muted);display:flex;align-items:center;justify-content:center;gap:8px}
 .tabs button[aria-selected=true]{border-color:var(--green);background:var(--green-soft);color:var(--green)}
 .tabs svg{flex:none}
-@media (max-width:480px){.tabs svg{display:none}.tabs{grid-template-columns:repeat(6,minmax(0,1fr))}.tabs button{grid-column:span 2;font-size:16px;padding:0 2px;white-space:nowrap;min-height:48px}.tabs button:nth-child(n+4){grid-column:span 3}}
+@media (max-width:480px){.tabs svg{display:none}.tabs{grid-template-columns:repeat(3,minmax(0,1fr))}.tabs button{font-size:16px;padding:0 2px;white-space:nowrap;min-height:48px}}
 @media (max-width:900px){.tabs svg{display:none}}
 /* おでかけ（しおり） */
 .kocover{position:relative;min-height:130px;border-radius:22px;background:var(--obg);background-size:cover;background-position:center;color:#fff;padding:14px 22px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;overflow:hidden}
@@ -193,6 +193,21 @@ button.mday .pen{justify-self:end;font-size:14px;font-weight:800;color:var(--gre
 .big-btn{min-height:64px;padding:0 24px;border:0;border-radius:18px;background:var(--green);color:#fff;font-size:24px;font-weight:900}
 .big-btn.sub{background:#fff;color:var(--green);border:3px solid var(--green)}
 .big-btn:disabled{opacity:.45}
+/* かいもの（子どもが いれる） */
+.shop{display:grid;gap:10px}
+.shop .sh3{margin:4px 0 0;font-size:clamp(18px,2.3vw,22px);color:var(--ink)}
+.sfavs{display:flex;flex-wrap:wrap;gap:8px}
+.sfavs button{min-height:56px;padding:0 16px;border-radius:16px;border:3px solid #D9E7DF;background:#F4FAF6;font:inherit;font-size:clamp(18px,2.3vw,22px);font-weight:900;color:var(--green);touch-action:manipulation}
+.sfavs button[aria-pressed=true]{border-color:#C9C2B0;background:#F3F0E8;color:#8C826B}
+.sfavs button[aria-pressed=true]::after{content:" ✓"}
+.sform{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
+.sform input{min-height:64px;border-radius:16px;border:3px solid var(--line);font:inherit;font-size:21px;font-weight:700;padding:0 14px;min-width:0}
+.smsg{margin:0;min-height:1.5em;font-size:18px;font-weight:800;color:var(--green)}.smsg.warn{color:#8A5A00}
+.slist{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:8px}
+.slist li{min-height:56px;border-radius:14px;background:#fff;border:2px solid #EFE6D2;padding:8px 12px;display:flex;align-items:center;gap:8px;font-size:clamp(18px,2.2vw,21px);font-weight:800;overflow-wrap:anywhere}
+.slist li .q{margin-left:auto;font-size:15px;color:var(--muted)}
+.slist li.new{border-color:#2E8B57;background:#E8F5EC}
+.slist .none{grid-column:1/-1;color:var(--muted);font-weight:700;border-style:dashed}
 /* タイマー */
 .order{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:18px;font-weight:800}
 .order .who{padding:6px 12px;border-radius:12px;background:var(--ks);color:var(--kc)}
@@ -287,6 +302,7 @@ button.mday .pen{justify-self:end;font-size:14px;font-weight:800;color:var(--gre
     <button type="button" role="tab" data-tool="notes" aria-selected="true"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/></svg>でんごん</button>
     <button type="button" role="tab" data-tool="timer" aria-selected="false"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg>タイマー</button>
     <button type="button" role="tab" data-tool="menu" aria-selected="false"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11h18a9 9 0 0 1-18 0z"/><path d="M8 7c0-1.5 1-2 1-3.5M12 7c0-1.5 1-2 1-3.5M16 7c0-1.5 1-2 1-3.5"/></svg>ごはん</button>
+    <button type="button" role="tab" data-tool="shop" aria-selected="false"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h2l2.4 11h10.2L20 8H7"/><circle cx="9.5" cy="19.5" r="1.5"/><circle cx="17" cy="19.5" r="1.5"/></svg>かいもの</button>
     <button type="button" role="tab" data-tool="outing" aria-selected="false"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 21V5l7-2 7 2v16"/><path d="M9 21v-5h6v5M9 9h.01M15 9h.01M9 13h.01M15 13h.01"/></svg>おでかけ</button>
     <button type="button" role="tab" data-tool="vote" aria-selected="false"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12l3 3 6-7"/><path d="M14 5h6M14 11h6M4 19h16"/></svg>とうひょう</button>
   </div>
@@ -383,6 +399,20 @@ button.mday .pen{justify-self:end;font-size:14px;font-weight:800;color:var(--gre
   </section>
 
   <!-- おでかけ（しおり。おうちの ひとが アプリで つくる） -->
+  <!-- かいもの：かってほしい ものを いれる（おうちの ひとの アプリの 買い物リストと おなじ） -->
+  <section id="toolShop" class="tool" hidden aria-label="かいもの">
+    <div class="panel shop">
+      <h2 class="mtitle">🛒 かいもの リスト</h2>
+      <p class="small">かってほしい ものを いれてね。おうちの ひとの アプリにも でるよ。</p>
+      <div id="shopFavWrap"><h3 class="sh3">よく かう もの</h3><div class="sfavs" id="shopFavs"></div></div>
+      <form id="shopForm" class="sform"><input type="text" id="shopIn" maxlength="60" autocomplete="off" placeholder="じぶんで かく（れい：ぎゅうにゅう）" aria-label="かいものを じぶんで かく"><button type="submit" class="big-btn">いれる</button></form>
+      <p class="smsg" id="shopMsg" aria-live="polite"></p>
+      <h3 class="sh3" id="shopCount">いま リストに ある もの</h3>
+      <ul class="slist" id="shopList"></ul>
+      <p class="small" id="shopNote" hidden></p>
+    </div>
+  </section>
+
   <section id="toolOuting" class="tool" hidden aria-label="おでかけ">
     <div id="koBox"></div>
   </section>
@@ -408,6 +438,7 @@ import {THEMES,themeOf,splitOutings,countdown,fmtDayKids,sortSteps,stepKids,chec
 import {motifSvg} from "./lib/outing-view.js";
 import {firebaseConfig} from "./firebase-config.js?v=20261011-fix2";
 import {CHILD_IDS,boardFor,periodAt,isDone,setDone,pruneDone,toYmd,DEFAULT_EVENING_FROM} from "./lib/kid-notices.js";
+import {clean as shopClean,encode as shopId,listed as shopListed,newItem,todoItems,favList,NAME_MAX} from "./lib/shopping.js";
 import {daysFrom,menuMap,menuRecord,cleanDish,sortDishes,DISH_MAX} from "./lib/dinner.js";
 import {installMotion,enableRipple,enter,bump,shake,play,burst,burstAt} from "./lib/motion.js";
 import {bedOrder,normBedShift,BED_SPOTS,normDepart,shiftDepart,departLabel,departState,departPlan,departText,clockAngles,sectorPath,wedgePathCCW,wedgePath as dialWedge,VOTERS,rotationOrder,nextInOrder,clampMinutes,startTimer,pauseTimer,resumeTimer,remainingMs,isRunning,formatClock,shownMs,dialFraction,wedgePath,startPrep,PREP_MIN,createPoll,castVote,tally,winners,pickRandom,MAX_CHOICES,TIMER_DEFAULT} from "./lib/kid-tools.js";
@@ -452,7 +483,7 @@ function drawDate(){
 // ---------- 伝言の表示 ----------
 // ---------- 動き（lib/motion.js。タブレットの中だけ・データは変えない） ----------
 installMotion(`
-#toolNotes:not([hidden]),#toolTimer:not([hidden]),#toolVote:not([hidden]),#toolMenu:not([hidden]),#toolOuting:not([hidden]){animation:m-fade .26s ease-out}
+#toolNotes:not([hidden]),#toolTimer:not([hidden]),#toolVote:not([hidden]),#toolMenu:not([hidden]),#toolShop:not([hidden]),#toolOuting:not([hidden]){animation:m-fade .26s ease-out}
 .clock.soon{--m-pulse:color-mix(in srgb,var(--kc,#2E8B57) 55%,transparent);animation:m-pulse 1s ease-out infinite}
 @keyframes m-beat{0%,100%{transform:scale(1)}15%{transform:scale(1.07)}30%{transform:scale(1)}}
 .clock.soon .time{animation:m-beat 1s ease-in-out infinite}
@@ -625,6 +656,30 @@ function unsetDinner(day){
   deleteDoc(doc(db,'dinnerMenus',day)).catch(e=>{console.warn('dinner',e?.code);dinner={...dinner,[day]:prev};drawMenu();drawTonight();setConn('err','ゆうごはんを けせませんでした')});
 }
 addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('menuPick').hidden)closeMenuPick()});
+// ---------- かいもの：かってほしい ものを いれる（親のアプリと おなじ 買い物リスト。いれる だけ。けすのは おうちの ひと） ----------
+const shop={items:[],favs:[],err:'',msg:'',warn:false,last:''};
+function drawShop(){
+  const todo=todoItems(shop.items),favs=favList(shop.favs);
+  $('shopFavWrap').hidden=!favs.length||!!shop.err;
+  $('shopFavs').replaceChildren(...favs.map(f=>{const on=!!shopListed(shop.items,f.name);const b=el('button',{type:'button',textContent:f.name});b.dataset.fav=f.name;b.setAttribute('aria-pressed',on);b.setAttribute('aria-label',f.name+(on?'（もう リストに あるよ）':'を いれる'));b.addEventListener('click',()=>addShop(f.name,b));return b}));
+  $('shopForm').hidden=!!shop.err;
+  $('shopMsg').textContent=shop.msg;$('shopMsg').className='smsg'+(shop.warn?' warn':'');
+  $('shopCount').textContent=`いま リストに ある もの（${todo.length}）`;
+  $('shopList').replaceChildren(...(todo.length?todo.map(x=>{const li=el('li',{className:x.id===shop.last?'new':''},el('span',{textContent:x.name}));if(x.quantity>1)li.append(el('span',{className:'q',textContent:'×'+x.quantity}));return li}):[el('li',{className:'none',textContent:'いまは なにも ないよ'})]));
+  $('shopNote').hidden=!shop.err;
+  $('shopNote').textContent=shop.err==='permission-denied'?'おうちの ひとへ：このタブレットの アカウントでは 買い物リストを ひらけません（家族の名簿を確かめてください）。':'かいもの リストを よみこめませんでした。';
+}
+function addShop(raw,btn){
+  const it=newItem(raw);
+  if(!it){shop.msg=raw&&shopClean(raw).length>NAME_MAX?'ながすぎるよ（60もじ まで）':'なにを いれるか かいてね';shop.warn=true;drawShop();shake($('shopIn'));return}
+  const ex=shopListed(shop.items,it.name);
+  if(ex){shop.msg=`「${ex.name}」は もう はいってるよ`;shop.warn=true;shop.last=ex.id;drawShop();if(btn)shake(btn);return}
+  const id=shopId(it.name),prev=shop.items.find(x=>x.id===id);
+  shop.items=[...shop.items.filter(x=>x.id!==id),{id,...it}];shop.last=id;shop.msg=`「${it.name}」を いれたよ！`;shop.warn=false;$('shopIn').value='';drawShop();
+  const li=$('shopList').querySelector('li.new');if(li)burstAt(li,{count:20,spread:120});
+  setDoc(doc(db,'shoppingItems',id),it).catch(e=>{console.warn('shop',e?.code);shop.items=shop.items.filter(x=>x.id!==id).concat(prev?[prev]:[]);shop.msg='いれられませんでした。もう いちど おしてね';shop.warn=true;drawShop();setConn('err','かいものを おくれませんでした')});
+}
+$('shopForm').addEventListener('submit',e=>{e.preventDefault();addShop($('shopIn').value)});
 // ゆうがたの でんごんの うえに「きょうの ゆうごはん」
 function drawTonight(){
   const dish=dinner[toYmd(now())]||'',show=!!dish&&currentPeriod()==='evening';
@@ -657,6 +712,8 @@ function startBoard(){
   state.subs.push(onSnapshot(doc(db,'kidSettings','board'),snap=>{const v=snap.exists()?snap.data():{};state.board={pause:v.pause||'',eveningFrom:v.eveningFrom||DEFAULT_EVENING_FROM};render()},onErr));
   state.subs.push(onSnapshot(doc(db,'familySettings','children'),snap=>{state.names={...FALLBACK,...(snap.exists()?snap.data():{})};render()},onErr));
   subDinner();
+  state.subs.push(onSnapshot(collection(db,'shoppingItems'),snap=>{shop.items=snap.docs.map(d=>({id:d.id,...d.data()}));shop.err='';if(tools.tab==='shop')drawShop()},e=>{console.warn('shop',e?.code);shop.err=e?.code||'error';if(tools.tab==='shop')drawShop()}));
+  state.subs.push(onSnapshot(collection(db,'shoppingFavorites'),snap=>{shop.favs=snap.docs.map(d=>({id:d.id,...d.data()}));if(tools.tab==='shop')drawShop()},e=>console.warn('favs',e?.code)));
   state.subs.push(onSnapshot(collection(db,'dinnerDishes'),snap=>{dishes=snap.docs.map(d=>({id:d.id,...d.data()}));if(mp.day)drawMenuPick()},e=>console.warn('dishes',e?.code)));
   subOutings();
   subPoop();
@@ -759,9 +816,10 @@ function freshDay(){const t=todayYmd();if(tools.doneDate!==t){tools.doneDate=t;t
 for(const b of document.querySelectorAll('.tabs button'))b.addEventListener('click',()=>{tools.tab=b.dataset.tool;renderTools()});
 function renderTools(){
   for(const b of document.querySelectorAll('.tabs button'))b.setAttribute('aria-selected',b.dataset.tool===tools.tab);
-  $('toolNotes').hidden=tools.tab!=='notes';$('toolTimer').hidden=tools.tab!=='timer';$('toolVote').hidden=tools.tab!=='vote';$('toolMenu').hidden=tools.tab!=='menu';$('toolOuting').hidden=tools.tab!=='outing';
+  $('toolNotes').hidden=tools.tab!=='notes';$('toolTimer').hidden=tools.tab!=='timer';$('toolVote').hidden=tools.tab!=='vote';$('toolMenu').hidden=tools.tab!=='menu';$('toolShop').hidden=tools.tab!=='shop';$('toolOuting').hidden=tools.tab!=='outing';
   if(tools.tab==='outing')drawOuting();
   if(tools.tab==='menu')drawMenu();
+  if(tools.tab==='shop')drawShop();
   if(tools.tab==='timer')drawTimer();
   if(tools.tab==='vote')drawVote();
 }
