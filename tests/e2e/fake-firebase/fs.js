@@ -55,6 +55,7 @@ const lock=fn=>navigator.locks.request('fakeTxCommit',fn);
 
 // ---------- 値の適用（increment 対応） ----------
 export function increment(n){return {__inc:n}}
+export function deleteField(){return {__del:true}}
 export function serverTimestamp(){return {__ts:true}}
 const nowTs=()=>{const ms=Date.now()+(+(localStorage.getItem('fakeClockSkew')||0));return {seconds:Math.floor(ms/1000),nanoseconds:(ms%1000)*1e6}};
 const resolveVals=(base,data)=>{const out={};for(const [k,v] of Object.entries(data))out[k]=v&&typeof v==='object'&&'__inc' in v?(base?.[k]||0)+v.__inc:v&&typeof v==='object'&&v.__ts?nowTs():v;return out};
@@ -62,7 +63,7 @@ function applyOp(d,op){
   d[op.col]??={};
   const cur=d[op.col][op.id];
   if(op.kind==='set')d[op.col][op.id]=op.merge?{...cur,...resolveVals(cur,op.data)}:resolveVals({},op.data);
-  else if(op.kind==='update'){if(!cur)throw {code:'not-found'};d[op.col][op.id]={...cur,...resolveVals(cur,op.data)}}
+  else if(op.kind==='update'){if(!cur)throw {code:'not-found'};const nv={...cur,...resolveVals(cur,op.data)};for(const [k,v] of Object.entries(op.data))if(v&&typeof v==='object'&&v.__del)delete nv[k];d[op.col][op.id]=nv}
   else delete d[op.col][op.id];
 }
 
