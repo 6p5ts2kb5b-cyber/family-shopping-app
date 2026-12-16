@@ -364,6 +364,32 @@ details.fold>summary::-webkit-details-marker{display:none}
   #notesScreen .col-form{position:sticky;top:16px}
   #notesScreen .col-form>.section:first-child{margin-top:0}
 }
+/* まとめて操作 */
+.bulkbar{position:sticky;top:8px;z-index:5;margin-bottom:10px;background:#1F2A24;color:#fff;border-radius:16px;padding:10px 12px;display:grid;gap:8px;box-shadow:0 6px 18px rgba(0,0,0,.18)}
+.bulkbar-top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.bulkbar-top .link{color:#BFE3CF}
+.bulkbar-acts{display:grid;grid-template-columns:1fr 1fr auto;gap:6px}
+.bulkbar-acts button{min-height:44px;border-radius:12px;font:inherit;font-size:14px;font-weight:800;padding:0 10px;border:0}
+.bulk-done{background:#2E8B57;color:#fff}.bulk-del{background:#fff;color:#9A1F18}.bulk-cancel{background:transparent;color:#fff;border:1px solid rgba(255,255,255,.4)!important}
+.bulkbar-acts button:disabled{opacity:.45}
+.item.bulk{padding:0}
+.bulkcheck{flex:1;min-height:52px;display:flex;align-items:center;gap:12px;border:0;background:none;font:inherit;text-align:left;padding:6px 10px;color:inherit;min-width:0}
+.bulkcheck i{flex:none;width:26px;height:26px;border-radius:8px;border:2px solid #B9C3BC;background:#fff;display:grid;place-items:center}
+.bulkcheck[aria-checked=true] i{background:var(--green);border-color:var(--green)}
+.bulkcheck[aria-checked=true] i::after{content:"";width:12px;height:7px;border-left:3px solid #fff;border-bottom:3px solid #fff;transform:translateY(-2px) rotate(-45deg)}
+.bulkcheck .name{overflow-wrap:anywhere;font-weight:600}
+.item.bulk.on{background:#EEF6F1}
+/* 子どもが入れた（承認待ち） */
+.kidin{margin-bottom:12px;border:2px solid #F4B942;background:#FFFBEF;padding:12px 14px;display:grid;gap:8px}
+.kidin-h{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.kidin-h h3{margin:0;font-size:16px;color:#7A5300}
+.kidin-all{min-height:40px;border-radius:12px;border:1px solid #E7C76D;background:#fff;color:#7A5300;font:inherit;font-size:14px;font-weight:800;padding:0 12px}
+.kidin-list{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.kidin-row{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:6px;align-items:center;background:#fff;border-radius:12px;padding:6px 6px 6px 12px}
+.kidin-row .name{font-weight:700;overflow-wrap:anywhere}
+.kidin-ok,.kidin-no{min-height:44px;border-radius:12px;font:inherit;font-size:14px;font-weight:800;padding:0 14px}
+.kidin-ok{border:0;background:var(--green);color:#fff}
+.kidin-no{border:1px solid var(--line2,#D5DDD7);background:#fff;color:#9A1F18}
 </style>
 </head>
 <body>
@@ -418,7 +444,16 @@ details.fold>summary::-webkit-details-marker{display:none}
    </div>
    <div class="col col-shop">
     <section class="section" aria-labelledby="hTodo">
-      <div class="head"><h2 id="hTodo">買うもの <span class="badge num" id="todoCount">0</span></h2></div>
+      <div class="head"><h2 id="hTodo">買うもの <span class="badge num" id="todoCount">0</span></h2><button type="button" class="link" id="bulkStart" aria-pressed="false">まとめて操作</button></div>
+      <div class="bulkbar" id="bulkBar" hidden role="toolbar" aria-label="まとめて操作">
+        <div class="bulkbar-top"><b id="bulkCount">0件を選択中</b><button type="button" class="link" id="bulkAll">ぜんぶ選ぶ</button></div>
+        <div class="bulkbar-acts"><button type="button" class="bulk-done" id="bulkDone" disabled>買った</button><button type="button" class="bulk-del" id="bulkDel" disabled>消す</button><button type="button" class="bulk-cancel" id="bulkCancel">やめる</button></div>
+      </div>
+      <section class="card kidin" id="kidInbox" hidden aria-labelledby="hKidIn">
+        <div class="kidin-h"><h3 id="hKidIn">子どもが入れた <span class="badge num" id="kidInCount">0</span></h3><button type="button" class="kidin-all" id="kidInAll">ぜんぶOK</button></div>
+        <ul class="kidin-list" id="kidInList"></ul>
+        <p class="hint">タブレットから入りました。OKで「買うもの」に入ります。いらない物は「いらない」。</p>
+      </section>
       <ul class="card list" id="todo"></ul>
       <button type="button" class="sharebtn" id="shopImageShare">買うものを画像でLINEに送る</button>
       <label class="hint" style="display:flex;align-items:center;gap:8px;margin-top:8px"><input id="shopIncludeDone" type="checkbox">購入済みも画像に含める</label>
@@ -676,7 +711,7 @@ details.fold>summary::-webkit-details-marker{display:none}
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js";
 import {getAuth,GoogleAuthProvider,signInWithPopup,signOut,onAuthStateChanged} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
-import {getDoc,serverTimestamp,getDocs,getFirestore,initializeFirestore,persistentLocalCache,persistentMultipleTabManager,terminate,clearIndexedDbPersistence,collection,doc,onSnapshot,runTransaction,deleteDoc,setDoc,updateDoc,writeBatch,increment,query,where} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
+import {getDoc,serverTimestamp,getDocs,getFirestore,initializeFirestore,persistentLocalCache,persistentMultipleTabManager,terminate,clearIndexedDbPersistence,collection,doc,onSnapshot,runTransaction,deleteDoc,setDoc,updateDoc,writeBatch,increment,query,where,deleteField} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
 import {firebaseConfig} from "./firebase-config.js?v=20261011-fix2";
 import {parseQuickSchedule,setWhoNames} from "./lib/quick-schedule.js";
 import {installMotion,enableRipple,enter,bump,shake,play,ghostDone} from "./lib/motion.js";
@@ -1247,6 +1282,37 @@ $('quickSave').addEventListener('click',async()=>{
 });
 
 // ---------- 買い物 ----------
+// ---------- まとめて操作（買うもの：チェックして まとめて「買った」／「消す」。元に戻す付き） ----------
+let bulk=null;   // null＝ふつう／Set＝選んでいる id
+function bulkRow(item){
+  const on=bulk.has(item.id),q=item.quantity||1;
+  const row=el('div',{className:'item bulk'+(on?' on':'')});
+  const b=el('button',{type:'button',className:'bulkcheck',role:'checkbox',ariaChecked:String(on),ariaLabel:item.name+'を選ぶ',onclick:()=>{on?bulk.delete(item.id):bulk.add(item.id);draw()}},el('i'),el('span',{className:'name',textContent:item.name}));
+  row.append(b);if(q>1)row.append(el('span',{className:'qty num',textContent:'×'+q}));
+  return row;
+}
+function setBulk(v){bulk=v?new Set():null;$('bulkStart').setAttribute('aria-pressed',String(!!bulk));$('bulkStart').textContent=bulk?'やめる':'まとめて操作';draw()}
+function drawBulkBar(todo){
+  $('bulkBar').hidden=!bulk;if(!bulk)return;
+  for(const id of [...bulk])if(!todo.some(x=>x.id===id))bulk.delete(id);
+  const n=bulk.size;$('bulkCount').textContent=`${n}件を選択中`;$('bulkDone').disabled=$('bulkDel').disabled=!n;
+  $('bulkDone').textContent=n?`買った（${n}）`:'買った';$('bulkDel').textContent=n?`消す（${n}）`:'消す';
+  $('bulkAll').textContent=n&&n===todo.length?'ぜんぶ外す':'ぜんぶ選ぶ';
+}
+function bulkApply(kind){
+  const list=items.filter(x=>bulk?.has(x.id)&&!x.done);if(!list.length)return;
+  const before=list.map(x=>({id:x.id,data:{name:x.name,quantity:x.quantity||1,done:false,createdAt:x.createdAt||Date.now(),doneAt:null}}));
+  const now=Date.now();
+  setBulk(false);
+  write(()=>{const b=writeBatch(db);for(const x of list){const ref=doc(db,'shoppingItems',x.id);kind==='done'?b.set(ref,{done:true,doneAt:now},{merge:true}):b.delete(ref)}return b.commit()}).then(ok=>{
+    if(ok)toast(`${list.length}件を${kind==='done'?'「買った」にしました':'消しました'}`,()=>write(()=>{const b=writeBatch(db);for(const x of before)b.set(doc(db,'shoppingItems',x.id),x.data);return b.commit()}));
+  });
+}
+$('bulkStart').addEventListener('click',()=>setBulk(!bulk));
+$('bulkCancel').addEventListener('click',()=>setBulk(false));
+$('bulkAll').addEventListener('click',()=>{const todo=items.filter(x=>!x.done&&x.kid!==true);if(bulk.size===todo.length)bulk.clear();else for(const x of todo)bulk.add(x.id);draw()});
+$('bulkDone').addEventListener('click',()=>bulkApply('done'));
+$('bulkDel').addEventListener('click',()=>{if(confirm(`${bulk.size}件を消しますか？（あとで「元に戻す」もできます）`))bulkApply('del')});
 function itemRow(item){
   const done=!!item.done;
   const row=el('div',{className:'item'+(done?' done':'')});
@@ -1350,10 +1416,13 @@ $('doneToggle').addEventListener('click',()=>{
 function updateChipHints(){ /* よく買うものは2列一覧のため横スクロール不要 */ }
 const pendingNames=()=>new Set(items.filter(x=>!x.done).map(x=>key(x.name)));
 function draw(){
-  const todo=items.filter(x=>!x.done).sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));
+  const todoAll=items.filter(x=>!x.done).sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));
+  const kidIn=todoAll.filter(x=>x.kid===true),todo=todoAll.filter(x=>x.kid!==true);   // 子どもが入れた物は、OKするまで別の箱
+  drawKidInbox(kidIn);
   const done=items.filter(x=>x.done).sort((a,b)=>(b.doneAt||0)-(a.doneAt||0));
   $('todoCount').textContent=todo.length;$('doneCount').textContent=done.length;$('favCount').textContent=favs.length;
-  $('todo').replaceChildren(...(todo.length?todo.map(itemRow):[el('li',{className:'empty',textContent:'買うものはありません'})]));
+  $('todo').replaceChildren(...(todo.length?todo.map(bulk?bulkRow:itemRow):[el('li',{className:'empty',textContent:'買うものはありません'})]));
+  $('bulkStart').hidden=!todo.length||!!bulk;drawBulkBar(todo);
   if(readyItems){
     // 初回は順番にふわっと、あとから増えたものだけポップイン。個数・件数が変わったら数字がはずむ
     enter([...$('todo').children].filter(li=>li.dataset.key).map(li=>[li.dataset.key,li]),seenTodo,todoMotion);
@@ -1369,11 +1438,31 @@ function draw(){
   $('favList').replaceChildren(...sortedFavs.map(f=>el('li',{className:'item'},el('span',{className:'name',textContent:f.name,style:'padding-left:8px'}),el('button',{type:'button',className:'del',textContent:'×',ariaLabel:f.name+'をよく買うものから外す',onclick:()=>{if(confirm('「'+f.name+'」をよく買うものから外しますか？'))write(()=>deleteDoc(doc(db,'shoppingFavorites',f.id)))}}))));
   $('roster').replaceChildren(...(members.length?members.slice().sort().map(m=>el('div',{className:'member'},el('span',{textContent:m}),el('button',{type:'button',className:'del',textContent:'×',ariaLabel:m+'を名簿から外す',onclick:()=>{if(confirm(m+' を名簿から外しますか？外すとこの人はリストを使えなくなります。'))write(()=>deleteDoc(doc(db,'familyMembers',m)))}}))):[el('p',{className:'hint',textContent:'まだ誰も追加されていません（管理者は名簿なしで使えます）。'})]));
 }
+// ---------- 子どもが入れた（承認待ち）：OK で「買うもの」へ・いらない で消す ----------
+function approveKid(list){
+  if(!list.length)return;
+  for(const x of list)x.kid=false;draw();
+  write(()=>{const b=writeBatch(db);for(const x of list)b.update(doc(db,'shoppingItems',x.id),{kid:deleteField()});return b.commit()}).then(ok=>{if(ok)toast(list.length>1?`${list.length}件を「買うもの」に入れました`:`「${list[0].name}」を「買うもの」に入れました`)});
+}
+function rejectKid(x){
+  const data={name:x.name,quantity:x.quantity||1,done:false,createdAt:x.createdAt||Date.now(),doneAt:null,kid:true};
+  write(()=>deleteDoc(doc(db,'shoppingItems',x.id))).then(ok=>{if(ok)toast(`「${x.name}」を消しました`,()=>write(()=>setDoc(doc(db,'shoppingItems',x.id),data)))});
+}
+function drawKidInbox(list){
+  $('kidInbox').hidden=!list.length;$('kidInCount').textContent=list.length;$('kidInAll').hidden=list.length<2;
+  $('kidInList').replaceChildren(...list.map(x=>el('li',{className:'kidin-row'},
+    el('span',{className:'name',textContent:x.name+((x.quantity||1)>1?` ×${x.quantity}`:'')}),
+    el('button',{type:'button',className:'kidin-ok',textContent:'OK',ariaLabel:`「${x.name}」を買うものに入れる`,onclick:()=>approveKid([x])}),
+    el('button',{type:'button',className:'kidin-no',textContent:'いらない',ariaLabel:`「${x.name}」を消す`,onclick:()=>rejectKid(x)}))));
+}
+$('kidInAll').addEventListener('click',()=>approveKid(items.filter(x=>!x.done&&x.kid===true)));
 async function addProduct(raw,q){
   const name=clean(raw),quantity=Number(q);
   if(!name||name.length>60||!Number.isInteger(quantity)||quantity<1||quantity>999){message('商品名と個数を確認してください。',true);return false}
   const ref=doc(db,'shoppingItems',encode(name));
   // 同じ名前が「買うもの」にあれば追加しない（表記ゆれも同じ扱い。IDの形式に関係なく名前で確認）
+  const kidEx=items.find(x=>!x.done&&x.kid===true&&key(x.name)===key(name));
+  if(kidEx){approveKid([kidEx]);return true}   // 子どもが入れて確認待ちの物は、親が入れたら そのまま OK
   if(items.some(x=>!x.done&&key(x.name)===key(name))){
     message(safeError({code:'already-listed'}),true);
     // どこにあるか分かるように：入力欄をゆらし、リストの同じ品物にマーカー

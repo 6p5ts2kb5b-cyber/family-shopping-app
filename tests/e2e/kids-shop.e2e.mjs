@@ -39,8 +39,8 @@ for (const [label, vp] of [['iPad よこ', { width: 1180, height: 820 }], ['iPad
   // よく かう ものを おす
   await k.click('#shopFavs button[data-fav=テストぎゅうにゅう]'); await k.waitForTimeout(300);
   let d = await DB(k), it = d.shoppingItems[hex('テストぎゅうにゅう')];
-  ok(it && it.name === 'テストぎゅうにゅう' && it.quantity === 1 && it.done === false && it.doneAt === null && typeof it.createdAt === 'number' && Object.keys(it).length === 5, `${label}：よく かう ものを おすと 買い物リストに はいる`);
-  ok((await k.textContent('#shopMsg')).includes('「テストぎゅうにゅう」を いれたよ') && await k.isVisible('#shopList li.new'), `${label}：「いれたよ！」`);
+  ok(it && it.name === 'テストぎゅうにゅう' && it.quantity === 1 && it.done === false && it.doneAt === null && typeof it.createdAt === 'number' && it.kid === true && Object.keys(it).length === 6, `${label}：よく かう ものを おすと 買い物リストに はいる（子どもが入れた印つき）`);
+  ok((await k.textContent('#shopMsg')).includes('「テストぎゅうにゅう」を いれたよ') && await k.isVisible('#shopList li.new') && (await k.textContent('#shopList li.new')).includes('かくにんまち'), `${label}：「いれたよ！」（おうちの ひとの かくにんまち）`);
   // もう ある もの
   await k.click('#shopFavs button[data-fav=テストたまご]'); await k.waitForTimeout(200);
   ok((await k.textContent('#shopMsg')).includes('「テストたまご」は もう はいってるよ') && (await DB(k)).shoppingItems[hex('テストたまご')].quantity === 2, `${label}：もう ある ものは ふやさない`);
@@ -64,7 +64,25 @@ for (const [label, vp] of [['iPad よこ', { width: 1180, height: 820 }], ['iPad
     const p = await c.newPage(); await p.setViewportSize({ width: 390, height: 844 });
     await p.goto(BASE + 'app.html'); await p.evaluate(() => sessionStorage.setItem('nextUid', 'tabT')); await p.reload(); await p.click('#login').catch(() => {}); await p.waitForTimeout(800);
     const todo = await p.textContent('#todo').catch(() => '');
-    ok(todo.includes('テストぎゅうにゅう') && todo.includes('テスト ノート') && todo.includes('テストパン'), '親のアプリの 買い物リストにも 出る');
+    const inbox = await p.$$eval('#kidInList .name', (x) => x.map((e) => e.textContent));
+    ok(await p.isVisible('#kidInbox') && (await p.textContent('#kidInCount')) === '3' && inbox.includes('テストぎゅうにゅう') && inbox.includes('テスト ノート') && inbox.includes('テストパン') && await p.isVisible('#kidInAll'), `親：「子どもが入れた」に3つ・「ぜんぶOK」（${inbox.join('・')}）`);
+    ok(!todo.includes('テストぎゅうにゅう') && todo.includes('テストたまご'), '親：OKするまでは「買うもの」には入らない');
+    if (SHOTS) { await p.locator('#kidInbox').scrollIntoViewIfNeeded(); await p.locator('#kidInbox').screenshot({ path: `${SHOTS}/kid-inbox.png` }); }
+    const DBp = () => p.evaluate(() => JSON.parse(localStorage.getItem('fakeDB')).shoppingItems);
+    await p.click('#kidInList li:has-text("テストぎゅうにゅう") .kidin-ok'); await p.waitForTimeout(400);
+    let si = await DBp();
+    ok(!('kid' in si[hex('テストぎゅうにゅう')]) && (await p.textContent('#todo')).includes('テストぎゅうにゅう') && (await p.textContent('#kidInCount')) === '2', '親：OK で「買うもの」へ（子どもの印が消える）');
+    await p.click('#kidInList li:has-text("テストパン") .kidin-no'); await p.waitForTimeout(400);
+    ok(!(await DBp())[hex('テストパン')], '親：「いらない」で消える');
+    await p.click('#toastUndo').catch(() => {}); await p.waitForTimeout(400);
+    ok((await DBp())[hex('テストパン')]?.kid === true, '親：「元に戻す」で子どもが入れた箱に戻る');
+    await p.fill('#product', 'テストパン'); await p.press('#product', 'Enter'); await p.waitForTimeout(400);
+    ok(!('kid' in (await DBp())[hex('テストパン')]), '親：同じ物を親が入れたら、そのまま OK');
+    ok(await p.isHidden('#kidInAll'), '親：1つだけのときは「ぜんぶOK」は出ない');
+    await p.click('#kidInList .kidin-ok'); await p.waitForTimeout(400);
+    si = await DBp();
+    ok(Object.values(si).every((x) => !('kid' in x)) && await p.isHidden('#kidInbox'), '親：全部 OK すると 箱が なくなる');
+    ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), '親：はみ出さない');
     await p.close();
   }
   await c.close();

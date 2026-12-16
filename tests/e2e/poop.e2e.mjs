@@ -119,6 +119,21 @@ ok((await p.textContent('.ptable tbody tr:nth-child(2) td:nth-child(4) [data-s=p
 ok((await p.textContent('.ptable tbody tr:nth-child(4) td:nth-child(3) [data-s=pm]')).includes('柔らかい'), '一覧：前の形の記録は「夕」に出る');
 ok((await p.textContent('.psum')).replace(/\s/g, '').includes('テ三100253'), '一覧：4週間の合計（回数。テ三：硬い1・出なかった2・記録なし53）');
 ok(await noH(p), '一覧：スマホではみ出さない');
+// カレンダー（月）
+await p.click('#poopPage [data-p=view][data-v=cal]');
+const calTxt = await p.evaluate(() => { const b = document.querySelector('.pcal [data-d="2026-12-08"]'); return b ? [...b.querySelectorAll('i')].map((e) => e.textContent).join('|') : ''; });
+ok(await p.locator('.pcal [data-p=calday]').count() === 31 && (await p.textContent('#poopPage .pnav b')) === '2026年12月', 'カレンダー：12月の31日ぶん');
+ok(calTxt === '2|×|1', `カレンダー：子どもごとに 出た回数・×（12/8：${calTxt}）`);
+ok(await p.isDisabled('.pcal [data-d="2026-12-09"]') && await p.isEnabled('.pcal [data-d="2026-12-07"]'), 'カレンダー：これからの日は押せない');
+ok(await noH(p), 'カレンダー：スマホではみ出さない');
+if (SHOTS) await p.screenshot({ path: `${SHOTS}/poop-cal.png` });
+await p.click('#poopPage [data-p=calprev]');
+ok((await p.textContent('#poopPage .pnav b')) === '2026年11月' && await p.locator('.pcal [data-p=calday]').count() === 30, 'カレンダー：前の月へ');
+await p.click('#poopPage [data-p=calnext]');
+await p.click('.pcal [data-d="2026-12-06"]'); await p.waitForTimeout(400);
+ok(await p.isHidden('#poopPage') && (await p.textContent('#poopCard .pdl')).includes('12/6（日）おととい'), 'カレンダー：日を押すと カードの その日へ（入力できる）');
+await p.click('#poopCard [data-p=today]');
+await p.click('#poopCard [data-p=open]'); await p.click('#poopPage [data-p=view][data-v=table]');
 // マスを押して直す・消す
 await p.click('.ptable tbody tr:nth-child(3) td:nth-child(2) [data-s=am]');
 ok(await p.isVisible('.pchoose') && (await p.textContent('.pchoose h2')).includes('12/6（日） 朝 テ一'), 'マスを押すと、その日のその時間を直す画面');
