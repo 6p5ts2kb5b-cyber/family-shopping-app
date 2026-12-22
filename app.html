@@ -579,6 +579,12 @@ details.fold>summary::-webkit-details-marker{display:none}
       <p id="account" class="muted" style="margin:0;overflow-wrap:anywhere"></p>
       <button id="logout" type="button" class="btn sub">ログアウト</button>
     </section>
+    <section class="card fam section" id="exportPanel">
+      <h2>データを書き出す（MUSE用）</h2>
+      <p class="muted" style="margin:0">今までのデータを2つのファイル（JSON と 文章）にします。別のアプリ（MUSE など）へ移すときや、控えに使えます。家族の名簿（メールアドレス）と、しおりの写真は入りません。</p>
+      <button id="exportData" type="button" class="btn sub">データを書き出す</button>
+      <p id="exportMsg" class="muted" style="margin:0" aria-live="polite"></p>
+    </section>
     <section class="card fam section" id="rosterPanel">
       <h2>家族の名簿</h2>
       <p class="hint">ここに載っているGoogleアカウントだけが使えます。追加・削除できるのは管理者だけです。<b>夫婦2人用なので、配偶者1人だけを追加してください。</b></p>
@@ -719,6 +725,7 @@ import {CHILD_IDS,boardFor,isPaused,periodAt,onceDate,repeatChoice,draftFromChoi
 import {createPoll,castVote,tally,winners,pickRandom} from "./lib/kid-tools.js";
 import {installOutings,firestoreStore} from "./lib/outing-view.js";
 import {installPoop,firestorePoopStore} from "./lib/poop-view.js";
+import {EXPORT_COLLECTIONS,buildExport,exportText,exportFileBase} from "./lib/export-data.js";
 import {daysFrom,addDaysYmd,cleanDish,dishKey,menuMap,sortDishes,hasDish,nextOrder as nextDishOrder,menuRecord} from "./lib/dinner.js";
 import {MEMBERS,WHO,setMemberLabels,normWho,whosOf,groupSameEvents,sortDay,toYmd,addDays,weekendOf,weekOf,findOverlaps,clampDay,homeWeekendPreview,initialView,rangeFor,monthRange,shareDays,shareDaysRange,shareWeekTitle,shareTitle,shareText,timeText} from "./lib/schedule-views.js";
 
@@ -1861,6 +1868,26 @@ function subscribeKids(){
 function stop(){notices=[];templates=[];cleaned=false;names={children:null,parents:null};namesLoaded.children=namesLoaded.parents=false;for(const k in pendingByCol)delete pendingByCol[k];unsubs.forEach(f=>f());unsubs=[];readyItems=readyFavs=canWrite=false;items=[];favs=[];members=[];schedules=[];$('content').hidden=true;$('dock').hidden=true;$('signin').hidden=false;updateSync();applyNames()}
 $('login').addEventListener('click',async()=>{try{await signInWithPopup(auth,provider)}catch(e){message(safeError(e),true)}});
 // ログアウト時は、この端末に保存した家族のデータも消す（未送信の変更があれば確認）
+// ---------- データを書き出す（MUSE など別のアプリへ移す・控え）：JSON と 文章 の2つのファイル ----------
+$('exportData').addEventListener('click',async()=>{
+  const btn=$('exportData');btn.disabled=true;$('exportMsg').textContent='書き出しています…';
+  try{
+    const cols={};
+    // 名前の決まった文書しか読めない箱（ルールどおり）は1つずつ読む
+    const ONE={kidSettings:['board'],familySettings:['children','parents']};
+    for(const c of EXPORT_COLLECTIONS){
+      if(ONE[c]){cols[c]=[];for(const id of ONE[c]){const s=await getDoc(doc(db,c,id));if(s.exists())cols[c].push({id,data:s.data()})}}
+      else{const snap=await getDocs(collection(db,c));cols[c]=snap.docs.map(d=>({id:d.id,data:d.data()}))}
+    }
+    const now=new Date(),exp=buildExport(cols,now),base=exportFileBase(now);
+    const files=[new File([JSON.stringify(exp,null,2)],base+'.json',{type:'application/json'}),new File([exportText(exp,now)],base+'.txt',{type:'text/plain'})];
+    const total=Object.values(exp.meta.counts).reduce((a,b)=>a+b,0);
+    if(navigator.canShare?.({files})){try{await navigator.share({files,title:'わが家のメモのデータ'})}catch(e){if(e?.name!=='AbortError')throw e}}
+    else for(const f of files){const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000)}
+    $('exportMsg').textContent=`書き出しました（全部で${total}件）。${base}.json と ${base}.txt を、MUSE に渡してください。`;
+  }catch(e){console.warn('export',e?.code||e);$('exportMsg').textContent='書き出せませんでした。通信を確かめて、もう一度押してください。'}
+  finally{btn.disabled=false}
+});
 $('logout').addEventListener('click',async()=>{
   if(pendingCount()&&!confirm('まだ送信していない変更があります。ログアウトすると消えます。よろしいですか？'))return;
   try{await signOut(auth);await terminate(db);await clearIndexedDbPersistence(db)}catch(e){console.warn(e)}
