@@ -294,6 +294,21 @@ service cloud.firestore {
         && fusionId == request.resource.data.child + '__' + string(request.resource.data.a) + '__' + string(request.resource.data.b)
         && request.resource.data.at == request.time;
     }
+    // こうかん（文書ID＝ミリ秒_子ども_子ども）
+    match /practiceTrades/{tradeId} {
+      allow read, delete: if family();
+      allow create: if family()
+        && tradeId.matches('^[0-9]{13}_child[123]_child[123]$')
+        && request.resource.data.keys().hasAll(['a', 'b', 'am', 'bm', 'at'])
+        && request.resource.data.keys().hasOnly(['a', 'b', 'am', 'bm', 'at'])
+        && request.resource.data.a in ['child1', 'child2', 'child3']
+        && request.resource.data.b in ['child1', 'child2', 'child3']
+        && request.resource.data.a != request.resource.data.b
+        && tradeId.split('_')[1] == request.resource.data.a && tradeId.split('_')[2] == request.resource.data.b
+        && request.resource.data.am is int && request.resource.data.am >= 0 && request.resource.data.am < 1000
+        && request.resource.data.bm is int && request.resource.data.bm >= 0 && request.resource.data.bm < 1000
+        && request.resource.data.at == request.time;
+    }
     match /{document=**} {
       allow read, write: if false;
     }

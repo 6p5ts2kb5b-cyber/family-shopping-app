@@ -527,3 +527,17 @@ test('がったい：名簿外・匿名は だめ・形が おかしいのも �
   await assertFails(setDoc(doc(db, 'practiceFusions/child1__3__17'), fu({ x: 1 })));
   await assertFails(setDoc(doc(db, 'practiceFusions/child1__3__17'), fu({ a: '3' })));
 });
+
+// ==================== こうかん ====================
+const tr = (o = {}) => ({ a: 'child1', b: 'child2', am: 5, bm: 9, at: serverTimestamp(), ...o });
+test('こうかん：家族は作れる・読める。名簿外・匿名・形が おかしいのは だめ', async () => {
+  const db = owner();
+  await assertSucceeds(setDoc(doc(db, 'practiceTrades/1766800000000_child1_child2'), tr()));
+  await assertSucceeds(getDocs(collection(wife(), 'practiceTrades')));
+  await assertFails(setDoc(doc(db, 'practiceTrades/1766800000000_child1_child2'), tr()));   // うわがき
+  for (const x of [stranger(), anon(), wife(false)]) await assertFails(setDoc(doc(x, 'practiceTrades/1766800000001_child1_child2'), tr()));
+  await assertFails(setDoc(doc(db, 'practiceTrades/1766800000002_child1_child1'), tr({ b: 'child1' })));
+  await assertFails(setDoc(doc(db, 'practiceTrades/1766800000003_child2_child1'), tr()));
+  await assertFails(setDoc(doc(db, 'practiceTrades/1766800000004_child1_child2'), tr({ am: 1000 })));
+  await assertFails(setDoc(doc(db, 'practiceTrades/1766800000005_child1_child2'), tr({ x: 1 })));
+});

@@ -81,3 +81,30 @@ test('がったい：カード1まいで けん1まい・2しゅるい いる・
   assert.equal(f.type, 'fusion'); assert.ok(f.names[0].length >= 3); assert.ok(art(f, 2).includes('</svg>'));
   assert.equal(fusionId('child1', 0, 7), 'child1__0__7');
 });
+
+import { EVENTS, eventsOn, nextEvent, eventProgress, earnedEvents, eventMonster } from '../lib/events.js';
+import { applyTrades, tradeId } from '../lib/practice.js';
+import { trainerSvg, melodyBall } from '../lib/practice-art.js';
+test('きせつの イベント：日付・かさなり・母の日', () => {
+  assert.ok(EVENTS.length >= 20);
+  assert.deepEqual(eventsOn('2026-12-22').map((e) => e.id), ['toji', 'christmas']);
+  assert.deepEqual(eventsOn('2026-12-26'), []);
+  assert.equal(eventsOn('2026-02-14')[0].id, 'valentine');
+  assert.equal(EVENTS.find((e) => e.id === 'haha').range(2027)[1], '2027-05-09');   // 2027年の 母の日＝5/9
+  assert.equal(EVENTS.find((e) => e.id === 'chichi').range(2026)[1], '2026-06-21');
+  const n = nextEvent('2026-12-26'); assert.equal(n.ev.id, 'omisoka'); assert.equal(n.days, 5);
+  assert.equal(nextEvent('2026-12-31').ev.id, 'shogatsu');
+  const p = eventProgress(EVENTS.find((e) => e.id === 'omisoka'), 2026, ['2026-12-31']);
+  assert.equal(p.need, 1); assert.equal(p.earned, true);
+  assert.deepEqual(earnedEvents(['2026-12-20', '2026-12-21', '2026-12-22']).map((x) => x.ev.id).sort(), ['christmas', 'toji']);
+  for (const e of EVENTS) assert.ok(art(eventMonster(e), 2).includes('</svg>'));
+  assert.equal(new Set(EVENTS.map((e) => e.mon.name)).size, EVENTS.length);
+});
+test('こうかん：もって いる ものだけ とりかえる・じゅんばんどおり', () => {
+  const d = { child1: [1, 2], child2: [7], child3: [] };
+  const t = [{ _id: tradeId(2, 'child1', 'child2'), a: 'child1', b: 'child2', am: 1, bm: 7 }, { _id: tradeId(3, 'child1', 'child2'), a: 'child1', b: 'child2', am: 1, bm: 7 }];
+  assert.deepEqual(applyTrades(d, t), { child1: [7, 2], child2: [1], child3: [] });
+  assert.deepEqual(applyTrades(d, [{ _id: '1', a: 'child1', b: 'child3', am: 1, bm: 4 }]), { child1: [1, 2], child2: [7], child3: [] });
+  assert.equal(tradeId(5, 'child1', 'child2'), '0000000000005_child1_child2');
+  assert.ok(trainerSvg({ hat: 1 }).includes('#3C7BB5')); assert.match(melodyBall(), /^<svg/);
+});
