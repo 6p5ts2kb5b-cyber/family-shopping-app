@@ -4,7 +4,7 @@ import { test, before, after, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { initializeTestEnvironment, assertSucceeds, assertFails } from '@firebase/rules-unit-testing';
-import { doc, getDoc, getDocs, collection, setDoc, updateDoc, deleteDoc, writeBatch, serverTimestamp, Timestamp } from 'firebase/firestore';
+import { doc, getDoc, getDocs, collection, setDoc, updateDoc, deleteDoc, writeBatch, serverTimestamp, Timestamp, deleteField } from 'firebase/firestore';
 import { createHash } from 'node:crypto';
 
 const html = readFileSync(new URL('../setup.html', import.meta.url), 'utf8');
@@ -49,6 +49,10 @@ test('名簿の妻：買い物・よく買うもの・予定を読み書きで�
   await assertSucceeds(updateDoc(doc(db, 'shoppingItems/a'), { quantity: 3 }));
   await assertSucceeds(setDoc(doc(db, 'shoppingItems/a'), { done: true, doneAt: 1760000001000 }, { merge: true }));
   await assertSucceeds(getDocs(collection(db, 'shoppingItems')));
+  await assertSucceeds(setDoc(doc(db, 'shoppingItems/k'), { ...item(), kid: true }));            // 子ども用タブレットから（確認待ち）
+  await assertSucceeds(updateDoc(doc(db, 'shoppingItems/k'), { kid: deleteField() }));            // 親が OK
+  await assertFails(setDoc(doc(db, 'shoppingItems/k2'), { ...item(), kid: false }));             // kid は true だけ
+  await assertFails(setDoc(doc(db, 'shoppingItems/k3'), { ...item(), kid: 'yes' }));
   await assertSucceeds(setDoc(doc(db, 'shoppingFavorites/b'), { name: '卵' }));
   await assertSucceeds(setDoc(doc(db, 'familySchedules/c'), sched()));
   await assertSucceeds(getDocs(collection(db, 'familySchedules')));

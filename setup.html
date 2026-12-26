@@ -86,8 +86,10 @@ service cloud.firestore {
       return n is string && n.size() > 0 && n.size() <= 60;
     }
     function validItem(d) {
+      // kid：子ども用タブレットから入れた（親が「OK」するまで「子どもが入れた」に出る）
       return d.keys().hasAll(['name', 'quantity', 'done', 'createdAt', 'doneAt'])
-        && d.keys().hasOnly(['name', 'quantity', 'done', 'createdAt', 'doneAt'])
+        && d.keys().hasOnly(['name', 'quantity', 'done', 'createdAt', 'doneAt', 'kid'])
+        && (!('kid' in d) || d.kid == true)
         && validName(d.name)
         && d.quantity is int && d.quantity >= 1 && d.quantity <= 999
         && d.done is bool

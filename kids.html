@@ -206,6 +206,7 @@ button.mday .pen{justify-self:end;font-size:14px;font-weight:800;color:var(--gre
 .slist{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:8px}
 .slist li{min-height:56px;border-radius:14px;background:#fff;border:2px solid #EFE6D2;padding:8px 12px;display:flex;align-items:center;gap:8px;font-size:clamp(18px,2.2vw,21px);font-weight:800;overflow-wrap:anywhere}
 .slist li .q{margin-left:auto;font-size:15px;color:var(--muted)}
+.slist li .wait{margin-left:auto;font-size:12px;font-weight:800;color:#7A5300;background:#FFF4D6;border-radius:8px;padding:2px 6px;white-space:nowrap}
 .slist li.new{border-color:#2E8B57;background:#E8F5EC}
 .slist .none{grid-column:1/-1;color:var(--muted);font-weight:700;border-style:dashed}
 /* タイマー */
@@ -663,7 +664,7 @@ function drawShop(){
   $('shopForm').hidden=!!shop.err;
   $('shopMsg').textContent=shop.msg;$('shopMsg').className='smsg'+(shop.warn?' warn':'');
   $('shopCount').textContent=`いま リストに ある もの（${todo.length}）`;
-  $('shopList').replaceChildren(...(todo.length?todo.map(x=>{const li=el('li',{className:x.id===shop.last?'new':''},el('span',{textContent:x.name}));if(x.quantity>1)li.append(el('span',{className:'q',textContent:'×'+x.quantity}));return li}):[el('li',{className:'none',textContent:'いまは なにも ないよ'})]));
+  $('shopList').replaceChildren(...(todo.length?todo.map(x=>{const li=el('li',{className:x.id===shop.last?'new':''},el('span',{textContent:x.name}));if(x.kid===true)li.append(el('span',{className:'wait',textContent:'かくにんまち'}));if(x.quantity>1)li.append(el('span',{className:'q',textContent:'×'+x.quantity}));return li}):[el('li',{className:'none',textContent:'いまは なにも ないよ'})]));
   $('shopNote').hidden=!shop.err;
   $('shopNote').textContent=shop.err==='permission-denied'?'おうちの ひとへ：このタブレットの アカウントでは 買い物リストを ひらけません（家族の名簿を確かめてください）。':'かいもの リストを よみこめませんでした。';
 }
@@ -673,9 +674,9 @@ function addShop(raw,btn){
   const ex=shopListed(shop.items,it.name);
   if(ex){shop.msg=`「${ex.name}」は もう はいってるよ`;shop.warn=true;shop.last=ex.id;drawShop();if(btn)shake(btn);return}
   const id=shopId(it.name),prev=shop.items.find(x=>x.id===id);
-  shop.items=[...shop.items.filter(x=>x.id!==id),{id,...it}];shop.last=id;shop.msg=`「${it.name}」を いれたよ！`;shop.warn=false;$('shopIn').value='';drawShop();
+  shop.items=[...shop.items.filter(x=>x.id!==id),{id,...it,kid:true}];shop.last=id;shop.msg=`「${it.name}」を いれたよ！`;shop.warn=false;$('shopIn').value='';drawShop();
   const li=$('shopList').querySelector('li.new');if(li)burstAt(li,{count:20,spread:120});
-  setDoc(doc(db,'shoppingItems',id),it).catch(e=>{console.warn('shop',e?.code);shop.items=shop.items.filter(x=>x.id!==id).concat(prev?[prev]:[]);shop.msg='いれられませんでした。もう いちど おしてね';shop.warn=true;drawShop();setConn('err','かいものを おくれませんでした')});
+  setDoc(doc(db,'shoppingItems',id),{...it,kid:true}).catch(e=>{console.warn('shop',e?.code);shop.items=shop.items.filter(x=>x.id!==id).concat(prev?[prev]:[]);shop.msg='いれられませんでした。もう いちど おしてね';shop.warn=true;drawShop();setConn('err','かいものを おくれませんでした')});
 }
 $('shopForm').addEventListener('submit',e=>{e.preventDefault();addShop($('shopIn').value)});
 // ゆうがたの でんごんの うえに「きょうの ゆうごはん」
