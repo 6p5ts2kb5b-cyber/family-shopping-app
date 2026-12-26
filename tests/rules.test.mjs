@@ -541,3 +541,35 @@ test('こうかん：家族は作れる・読める。名簿外・匿名・形�
   await assertFails(setDoc(doc(db, 'practiceTrades/1766800000004_child1_child2'), tr({ am: 1000 })));
   await assertFails(setDoc(doc(db, 'practiceTrades/1766800000005_child1_child2'), tr({ x: 1 })));
 });
+
+// ==================== おそうじ ＆ きせかえ ====================
+test('おそうじ・ようふく・きせかえ：家族は できる・ほかは だめ・形が おかしいのは だめ', async () => {
+  const db = owner();
+  await assertSucceeds(setDoc(doc(db, 'cleaningLogs/2026-12-27__child1__floor'), { date: '2026-12-27', child: 'child1', task: 'floor', at: serverTimestamp() }));
+  await assertFails(setDoc(doc(db, 'cleaningLogs/2026-12-27__child1__floor'), { date: '2026-12-27', child: 'child1', task: 'floor', at: serverTimestamp() }));
+  await assertFails(setDoc(doc(db, 'cleaningLogs/2026-12-27__child2__floor'), { date: '2026-12-27', child: 'child1', task: 'floor', at: serverTimestamp() }));
+  await assertSucceeds(deleteDoc(doc(db, 'cleaningLogs/2026-12-27__child1__floor')));
+  await assertSucceeds(setDoc(doc(db, 'practiceCloset/child1__g12'), { child: 'child1', item: 'g12', at: serverTimestamp() }));
+  await assertFails(setDoc(doc(db, 'practiceCloset/child1__G!'), { child: 'child1', item: 'G!', at: serverTimestamp() }));
+  const look = { mon: 's:1', hat: '', top: '', bottom: '', dress: 'g12', shoes: '', acc: '', at: serverTimestamp() };
+  await assertSucceeds(setDoc(doc(db, 'practiceLooks/child1'), look));
+  await assertSucceeds(setDoc(doc(wife(), 'practiceLooks/child1'), { ...look, dress: '' }));
+  await assertFails(setDoc(doc(db, 'practiceLooks/child4'), look));
+  await assertFails(setDoc(doc(db, 'practiceLooks/child1'), { ...look, x: 1 }));
+  for (const x of [stranger(), anon(), wife(false)]) {
+    await assertFails(getDoc(doc(x, 'practiceLooks/child1')));
+    await assertFails(setDoc(doc(x, 'cleaningLogs/2026-12-27__child1__toys'), { date: '2026-12-27', child: 'child1', task: 'toys', at: serverTimestamp() }));
+  }
+});
+
+// ==================== ぼうけん ====================
+test('ぼうけん：家族は セーブ できる・ほかは だめ・形が おかしいのは だめ', async () => {
+  const sv = { pos: 3, steps: 1, shards: 2, boost: 0, beaten: 3, hwDate: '2026-12-27', got: ['x5', 'boss0'], round: 0, at: serverTimestamp() };
+  await assertSucceeds(setDoc(doc(owner(), 'rpgSaves/child1'), sv));
+  await assertSucceeds(getDoc(doc(wife(), 'rpgSaves/child1')));
+  await assertFails(setDoc(doc(owner(), 'rpgSaves/child1'), { ...sv, pos: 101 }));
+  await assertFails(setDoc(doc(owner(), 'rpgSaves/child1'), { ...sv, steps: 31 }));
+  await assertFails(setDoc(doc(owner(), 'rpgSaves/child1'), { ...sv, x: 1 }));
+  await assertFails(setDoc(doc(owner(), 'rpgSaves/child9'), sv));
+  for (const x of [stranger(), anon(), wife(false)]) { await assertFails(getDoc(doc(x, 'rpgSaves/child1'))); await assertFails(setDoc(doc(x, 'rpgSaves/child2'), sv)); }
+});

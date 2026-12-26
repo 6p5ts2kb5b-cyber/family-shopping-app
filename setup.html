@@ -374,6 +374,65 @@ service cloud.firestore {
         && request.resource.data.bm is int && request.resource.data.bm >= 0 && request.resource.data.bm < 1000
         && request.resource.data.at == request.time;
     }
+    // ---------- おそうじ ＆ きせかえ ----------
+    // おそうじの きろく（文書ID＝日付__子ども__しごと）
+    match /cleaningLogs/{logId} {
+      allow read, delete: if family();
+      allow create: if family()
+        && logId.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}__child[123]__[a-z]{2,12}$')
+        && request.resource.data.keys().hasAll(['date', 'child', 'task', 'at'])
+        && request.resource.data.keys().hasOnly(['date', 'child', 'task', 'at'])
+        && validYmd(request.resource.data.date)
+        && request.resource.data.child in ['child1', 'child2', 'child3']
+        && request.resource.data.task is string && request.resource.data.task.matches('^[a-z]{2,12}$')
+        && logId == request.resource.data.date + '__' + request.resource.data.child + '__' + request.resource.data.task
+        && request.resource.data.at == request.time;
+    }
+    // かった ようふく（文書ID＝子ども__ふくの番号）
+    match /practiceCloset/{ownId} {
+      allow read, delete: if family();
+      allow create: if family()
+        && ownId.matches('^child[123]__[a-z0-9]{1,16}$')
+        && request.resource.data.keys().hasAll(['child', 'item', 'at'])
+        && request.resource.data.keys().hasOnly(['child', 'item', 'at'])
+        && request.resource.data.child in ['child1', 'child2', 'child3']
+        && request.resource.data.item is string && request.resource.data.item.matches('^[a-z0-9]{1,16}$')
+        && ownId == request.resource.data.child + '__' + request.resource.data.item
+        && request.resource.data.at == request.time;
+    }
+    // きせかえ（文書ID＝子ども）
+    match /practiceLooks/{child} {
+      allow read: if family();
+      allow write: if family()
+        && child in ['child1', 'child2', 'child3']
+        && request.resource.data.keys().hasAll(['mon', 'hat', 'top', 'bottom', 'dress', 'shoes', 'acc', 'at'])
+        && request.resource.data.keys().hasOnly(['mon', 'hat', 'top', 'bottom', 'dress', 'shoes', 'acc', 'at'])
+        && request.resource.data.mon is string && request.resource.data.mon.size() <= 24
+        && request.resource.data.hat is string && request.resource.data.hat.size() <= 24
+        && request.resource.data.top is string && request.resource.data.top.size() <= 24
+        && request.resource.data.bottom is string && request.resource.data.bottom.size() <= 24
+        && request.resource.data.dress is string && request.resource.data.dress.size() <= 24
+        && request.resource.data.shoes is string && request.resource.data.shoes.size() <= 24
+        && request.resource.data.acc is string && request.resource.data.acc.size() <= 24
+        && request.resource.data.at == request.time;
+    }
+    // ぼうけん（RPG）のセーブ（文書ID＝子ども）
+    match /rpgSaves/{child} {
+      allow read: if family();
+      allow write: if family()
+        && child in ['child1', 'child2', 'child3']
+        && request.resource.data.keys().hasAll(['pos', 'steps', 'shards', 'boost', 'beaten', 'hwDate', 'got', 'round', 'at'])
+        && request.resource.data.keys().hasOnly(['pos', 'steps', 'shards', 'boost', 'beaten', 'hwDate', 'got', 'round', 'at'])
+        && request.resource.data.pos is int && request.resource.data.pos >= 0 && request.resource.data.pos <= 100
+        && request.resource.data.steps is int && request.resource.data.steps >= 0 && request.resource.data.steps <= 30
+        && request.resource.data.shards is int && request.resource.data.shards >= 0 && request.resource.data.shards <= 100000
+        && request.resource.data.boost is int && request.resource.data.boost >= 0 && request.resource.data.boost <= 100000
+        && request.resource.data.beaten is int && request.resource.data.beaten >= 0
+        && request.resource.data.round is int && request.resource.data.round >= 0
+        && request.resource.data.hwDate is string && request.resource.data.hwDate.size() <= 10
+        && request.resource.data.got is list && request.resource.data.got.size() <= 1500
+        && request.resource.data.at == request.time;
+    }
     match /{document=**} {
       allow read, write: if false;
     }
