@@ -309,6 +309,23 @@ button.mday .pen{justify-self:end;font-size:14px;font-weight:800;color:var(--gre
 .rpend{margin:0;font-size:clamp(20px,2.8vw,26px)}.rpend.ok{color:var(--green)}.rpend.ng{color:#B0463A}
 .rptoast{position:fixed;left:50%;top:16px;transform:translateX(-50%);background:#2A2233;color:#fff;font-weight:900;padding:10px 16px;border-radius:14px;z-index:70;font-size:17px}
 @media (max-width:480px){.rpch{grid-template-columns:1fr}.rpfield{padding:8px}}
+.tsume{background:linear-gradient(135deg,#FFF8E6,#F6EEDC);border-color:#E2CFA0}
+.tsume h3{color:#7A5300}
+.tsfiles{display:grid;grid-template-columns:repeat(9,1fr);width:min(100%,432px);margin:0 auto;font-size:13px;font-weight:800;color:var(--muted);text-align:center}
+.tsb{display:grid;grid-template-columns:repeat(9,1fr);width:min(100%,432px);aspect-ratio:1;margin:0 auto;background:#E8C98A;border:3px solid #7A5530;border-radius:6px;gap:0}
+.tsc{border:0;border-right:1px solid #9A7A44;border-bottom:1px solid #9A7A44;background:transparent;padding:0;display:grid;place-items:center;font:inherit;min-width:0;min-height:0;touch-action:manipulation}
+.tsc .pc{display:grid;place-items:center;width:86%;height:90%;clip-path:polygon(50% 0,88% 18%,100% 100%,0 100%,12% 18%);background:#FCEFD0;color:#2A2233;font-weight:900;font-size:clamp(14px,4.2vw,24px);line-height:1}
+.tsc.gote .pc{transform:rotate(180deg);background:#F4E2BE}
+.tsc.sente .pc{color:#1F4E8C}
+.tsc .pc.pro{color:#C0392B}
+.tsc.sel{background:rgba(255,213,74,.7)}
+.tsc.tgt{background:rgba(93,183,232,.45)}
+.tsc.hint .pc{box-shadow:0 0 0 3px #FFD54A;animation:hop 1s ease-in-out infinite}
+.tshand{display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:center}
+.tsh{min-height:48px;min-width:56px;border-radius:10px;border:2px solid #7A5530;background:#FCEFD0;font:inherit;font-size:20px;font-weight:900}
+.tsh.sel{background:#FFD54A}.tsh.hint{box-shadow:0 0 0 4px #FFD54A}
+.tsquiz{display:grid;gap:8px}.tsq{margin:0;font-size:clamp(20px,2.8vw,26px);font-weight:900;line-height:1.4}
+.tsmsg{margin:0;text-align:center;font-size:18px;font-weight:900;color:#B0463A}.tsmsg.ok{color:var(--green)}
 .pfilt{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
 .pfilt button,.ppage button{min-height:44px;border-radius:12px;border:2px solid var(--line);background:#fff;font:inherit;font-size:16px;font-weight:800;padding:0 12px;color:var(--ink)}
 .pfilt button[aria-pressed=true]{background:var(--kc);border-color:var(--kc);color:#fff}
@@ -618,6 +635,8 @@ import {art,bubbleSvg,islandMap,trainerSvg,melodyBall,TRAINER_COLORS,defaultTrai
 import {ITEMS,SLOTS,SLOT_NAME,SEASON_NAME,itemById,dropsUntil,coordTips,seasonOf,comboCount} from "./lib/closet.js";
 import {CHAPTERS,ISLANDS,islandName,islandKind,chapterOf,enemyAt,enemy,ENEMY_TOTAL,BOSSES,MAOU,SPELLS,HEARTS,newBattle,cast,answer as rpAnswer,rightCount,fixSave,homework,winBattle,useShards,SHARDS_PER_EVOLVE} from "./lib/rpg.js";
 import {SUBJECTS,makeSet} from "./lib/quiz.js";
+import {decode,targets,moves as tsMoves,mates,solutions,label as pcLabel,NAME as PC_NAME,KIND as PC_KIND,kifu} from "./lib/tsume.js";
+import {PUZZLES} from "./lib/tsume-data.js";
 import {TASKS,logId,logRecord,pointsOf,SOUJI_MONS,soujiMonster,soujiEarned,soujiNext} from "./lib/souji.js";
 import {EVENTS,eventsOn,nextEvent,eventProgress,earnedEvents,eventMonster,rangeOf,md} from "./lib/events.js";
 import {firebaseConfig} from "./firebase-config.js?v=20261011-fix2";
@@ -864,9 +883,9 @@ function addShop(raw,btn){
 $('shopForm').addEventListener('submit',e=>{e.preventDefault();addShop($('shopIn').value)});
 // ---------- れんしゅう スタンプ（practiceStamps：1日1人1つ）。なかまは この アプリ だけの オリジナル ----------
 const PRAC_KEY='kidsPractice';
-const prac={stamps:[],fusions:[],trades:[],trade:null,trainer:{},dress:false,err:'',loaded:false,who:'child1',caught:{},evAck:{},last:'',filter:'found',page:0,fuse:null};
-try{const v=JSON.parse(store?.getItem(PRAC_KEY)||'null');if(v){if(PRACTICE_CHILDREN.includes(v.who))prac.who=v.who;if(v.caught&&typeof v.caught==='object')prac.caught=v.caught;if(v.evAck&&typeof v.evAck==='object')prac.evAck=v.evAck;if(v.trainer&&typeof v.trainer==='object')prac.trainer=v.trainer}}catch{}
-const savePrac=()=>{try{store?.setItem(PRAC_KEY,JSON.stringify({who:prac.who,caught:prac.caught,evAck:prac.evAck,trainer:prac.trainer}))}catch{}};
+const prac={stamps:[],fusions:[],trades:[],trade:null,trainer:{},dress:false,tsume:{},err:'',loaded:false,who:'child1',caught:{},evAck:{},last:'',filter:'found',page:0,fuse:null};
+try{const v=JSON.parse(store?.getItem(PRAC_KEY)||'null');if(v){if(PRACTICE_CHILDREN.includes(v.who))prac.who=v.who;if(v.caught&&typeof v.caught==='object')prac.caught=v.caught;if(v.evAck&&typeof v.evAck==='object')prac.evAck=v.evAck;if(v.trainer&&typeof v.trainer==='object')prac.trainer=v.trainer;if(v.tsume&&typeof v.tsume==='object')prac.tsume=v.tsume}}catch{}
+const savePrac=()=>{try{store?.setItem(PRAC_KEY,JSON.stringify({who:prac.who,caught:prac.caught,evAck:prac.evAck,trainer:prac.trainer,tsume:prac.tsume}))}catch{}};
 const pracName=c=>state.names[c]||FALLBACK[c];
 const yesterday=t=>{const [y,m,d]=t.split('-').map(Number);return toYmd(new Date(y,m-1,d-1))};
 function drawPractice(){
@@ -893,7 +912,7 @@ function drawPractice(){
   mon.append(info);box.append(mon);
   const done=dates.includes(today);
   if(!done){const g=el('button',{type:'button',className:'pgo',textContent:'🎹 きょう れんしゅう した！'});g.id='pracGo';g.addEventListener('click',()=>addStamp(c,today));box.append(g)}
-  else box.append(el('p',{className:'pdone',textContent:'⭐ きょうの スタンプ もらったよ！'}));
+  else{box.append(el('p',{className:'pdone',textContent:'⭐ きょうの スタンプ もらったよ！'}));box.append(tsumePanel(c,today))}
   const sub=el('div',{className:'psub'});
   const yd=yesterday(today);
   if(!dates.includes(yd)){const b=el('button',{type:'button',textContent:'きのうの ぶんを おす'});b.id='pracYd';b.addEventListener('click',()=>addStamp(c,yd));sub.append(b)}
@@ -939,6 +958,70 @@ function drawPractice(){
     nav.append(pv,el('span',{textContent:`${prac.page+1}／${pages}`}),nx);dex.append(nav)}
   box.append(dex);
   $('pracBox').replaceChildren(box);
+}
+// ---------- ヤマハの あとの 1手づめ しょうぎ（1日 1もん） ----------
+const tsIndex=(c,date)=>{let h=2166136261;for(const ch of date+c){h^=ch.charCodeAt(0);h=Math.imul(h,16777619)>>>0}return h%PUZZLES.length};
+const ts={sel:null,ask:null,msg:'',hint:false,open:false};
+function tsumePanel(c,today){
+  const rec=(prac.tsume||{})[c]||{},solvedToday=rec.date===today&&rec.ok,count=rec.count||0;
+  const w=el('div',{className:'pfuse tsume'});
+  w.append(el('h3',{textContent:`♟️ きょうの 1手づめ しょうぎ${solvedToday?' ✅':''}`}),el('p',{className:'small',textContent:`ヤマハ がんばった ごほうび！ 1手で 玉を つませよう。とけた かず：${count}`}));
+  if(ts.quiz){w.append(shogiQuiz());return w}
+  if(!ts.open){const b=el('button',{type:'button',className:'pgo',textContent:solvedToday?'♟️ もういちど みる':'♟️ つめしょうぎを する！'});b.id='tsOpen';b.addEventListener('click',()=>{ts.open=true;ts.sel=null;ts.ask=null;ts.msg='';ts.hint=false;drawPractice()});
+    const q=el('button',{type:'button',className:'ptcedit',textContent:'🔰 はじめての しょうぎ クイズ（こまの うごき・ルール）'});q.id='tsQuiz';q.addEventListener('click',()=>{ts.quiz={qs:makeSet('sg',rngNow(),5),i:0,ok:0,fb:null,hint:false};drawPractice()});
+    w.append(b,q);return w}
+  const pz=decode(PUZZLES[tsIndex(c,today)]),sol=solutions(pz)[0];
+  const hintFrom=sol.drop?'h'+sol.drop:sol.from.join(',');
+  const legal=ts.sel?tsMoves(pz.b,0,pz.hand).filter(m=>ts.sel.startsWith('h')?m.drop===ts.sel.slice(1):m.from&&m.from.join(',')===ts.sel):[];
+  const tg=new Set(legal.map(m=>m.to.join(',')));
+  const board=el('div',{className:'tsb',role:'grid',ariaLabel:'しょうぎばん'});
+  for(let r=0;r<9;r++)for(let col=0;col<9;col++){const p=pz.b[r][col],k=r+','+col;const cell=el('button',{type:'button',className:'tsc'+(p?(p.o?' gote':' sente'):'')+(ts.sel===k?' sel':'')+(tg.has(k)?' tgt':'')+(ts.hint&&!sol.drop&&hintFrom===k?' hint':'')});cell.dataset.sq=k;
+    if(p)cell.append(el('span',{className:'pc'+(p.p?' pro':''),textContent:pcLabel(p)}));
+    cell.addEventListener('click',()=>tsTap(c,today,pz,k));board.append(cell)}
+  const files=el('div',{className:'tsfiles',ariaHidden:'true'});for(let f=9;f>=1;f--)files.append(el('span',{textContent:f}));
+  const hand=el('div',{className:'tshand'},el('b',{textContent:'もちごま：'}));
+  const hs=PC_KIND.filter(t=>pz.hand[t]);
+  if(!hs.length)hand.append(el('span',{textContent:'なし'}));
+  for(const t of hs){const b=el('button',{type:'button',className:'tsh'+(ts.sel==='h'+t?' sel':'')+(ts.hint&&hintFrom==='h'+t?' hint':''),textContent:`${PC_NAME[t]}${pz.hand[t]>1?'×'+pz.hand[t]:''}`});b.dataset.hand=t;b.addEventListener('click',()=>{ts.sel=ts.sel==='h'+t?null:'h'+t;ts.msg='';drawPractice()});hand.append(b)}
+  w.append(files,board,hand);
+  if(ts.ask){const row=el('div',{className:'psub'},el('b',{textContent:'なりますか？'}));for(const [l,v] of [['なる',true],['ならない',false]]){const b=el('button',{type:'button',textContent:l});b.dataset.promote=v;b.addEventListener('click',()=>{const m=ts.ask.find(x=>x.promote===v);ts.ask=null;tsTry(c,today,pz,m)});row.append(b)}w.append(row)}
+  if(ts.msg)w.append(el('p',{className:'tsmsg'+(ts.msg.startsWith('⭕')?' ok':''),textContent:ts.msg}));
+  const row=el('div',{className:'psub'});
+  const hb=el('button',{type:'button',textContent:ts.hint?`💡 ${sol.drop?`もちごまの「${PC_NAME[sol.drop]}」を つかうよ`:'ひかって いる こまを うごかすよ'}`:'💡 ヒント'});hb.id='tsHint';hb.addEventListener('click',()=>{ts.hint=true;drawPractice()});
+  const cl=el('button',{type:'button',textContent:'とじる'});cl.id='tsClose';cl.addEventListener('click',()=>{ts.open=false;drawPractice()});
+  row.append(hb,cl);w.append(row,el('p',{className:'small',textContent:'さかさまの こまが あいて、あおい もじの こまが じぶんの こま。じぶんの こまか もちごまを 1かい うごかして「玉」を つませよう。'}));
+  return w;
+}
+function shogiQuiz(){
+  const Z=ts.quiz,box=el('div',{className:'tsquiz'});
+  if(Z.i>=Z.qs.length){box.append(el('p',{className:'tsmsg ok',textContent:`🎉 ${Z.qs.length}もん ちゅう ${Z.ok}もん せいかい！${Z.ok===Z.qs.length?' しょうぎ はかせ！':''}`}));
+    const again=el('button',{type:'button',className:'pgo',textContent:'もういちど'});again.id='sqAgain';again.addEventListener('click',()=>{ts.quiz={qs:makeSet('sg',rngNow(),5),i:0,ok:0,fb:null,hint:false};drawPractice()});
+    const cl=el('button',{type:'button',className:'ptcedit',textContent:'おわる'});cl.id='sqClose';cl.addEventListener('click',()=>{ts.quiz=null;drawPractice()});box.append(again,cl);return box}
+  const Q=Z.qs[Z.i];
+  box.append(el('small',{textContent:`🔰 もんだい ${Z.i+1}／${Z.qs.length}`}),el('p',{className:'tsq',textContent:Q.q}));
+  if(Z.fb){box.append(el('p',{className:'tsmsg'+(Z.fb.ok?' ok':''),textContent:Z.fb.ok?'⭕ せいかい！':`❌ こたえは「${Q.choices[Q.answer]}」`}),el('p',{className:'rpex',textContent:Q.hint}));
+    const nx=el('button',{type:'button',className:'pgo',textContent:'つぎへ ▶'});nx.id='sqNext';nx.addEventListener('click',()=>{Z.i++;Z.fb=null;Z.hint=false;drawPractice()});box.append(nx);return box}
+  const ch=el('div',{className:'rpch'});
+  Q.choices.forEach((t,ix)=>{const b=el('button',{type:'button',textContent:t});b.dataset.i=ix;b.addEventListener('click',()=>{const okk=ix===Q.answer;if(okk)Z.ok++;Z.fb={ok:okk};drawPractice();if(okk){const t2=$('pracBox').querySelector('.tsquiz');if(t2)burstAt(t2,{count:16,spread:100})}});ch.append(b)});
+  const hb=el('button',{type:'button',className:'rphint',textContent:Z.hint?`💡 ${Q.hint}`:'💡 ヒントを みる'});hb.id='sqHint';hb.addEventListener('click',()=>{Z.hint=true;drawPractice()});
+  box.append(ch,hb);return box;
+}
+if(localStorage.getItem('fakeDB'))window.__sqTest=()=>ts.quiz;
+function tsTap(c,today,pz,k){
+  const p=pz.b[+k.split(',')[0]][+k.split(',')[1]];
+  if(ts.sel){const legal=tsMoves(pz.b,0,pz.hand).filter(m=>(ts.sel.startsWith('h')?m.drop===ts.sel.slice(1):m.from&&m.from.join(',')===ts.sel)&&m.to.join(',')===k);
+    if(legal.length===2){ts.ask=legal;drawPractice();return}
+    if(legal.length===1){tsTry(c,today,pz,legal[0]);return}}
+  ts.sel=p&&p.o===0&&ts.sel!==k?k:null;ts.msg='';drawPractice();
+}
+function tsTry(c,today,pz,mv){
+  ts.sel=null;
+  if(mates(pz,mv)){const rec=(prac.tsume||{})[c]||{};const first=!(rec.date===today&&rec.ok);
+    prac.tsume={...(prac.tsume||{}),[c]:{date:today,ok:true,count:(rec.count||0)+(first?1:0)}};savePrac();
+    ts.msg=`⭕ せいかい！ ${kifu(mv,pz.b)}で つみ！`;drawPractice();
+    const t=$('pracBox').querySelector('.tsb');if(t)burstAt(t,{count:40,spread:200});
+    if(first)setTimeout(()=>showFx('つみ！ すごい！',art(progress(c,byChild(prac.stamps)[c].length+boostOf(c)).mon,2),`${kifu(mv,pz.b)}で 1手づめ せいかい！ あしたも ヤマハを がんばると つぎの もんだいが できるよ。`,false),600);
+  }else{ts.msg=`おしい！ ${kifu(mv,pz.b)}だと 玉が にげられるよ。もういちど かんがえよう。`;drawPractice()}
 }
 function trainerOf(c){const t=prac.trainer[c];return t&&typeof t==='object'?{...defaultTrainer(c),...t}:defaultTrainer(c)}
 function trainerCard(c,dates){

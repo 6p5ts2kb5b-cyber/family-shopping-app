@@ -77,7 +77,7 @@ for (const [label, vp] of [['iPad よこ', { width: 1180, height: 820 }], ['iPad
 // 3) がったい しんか：カード 2まい → けん 2まい → 2ひきを えらんで がったい・ずかん 1000しゅるいの ページ
 {
   const { c, k, errs } = await open({ width: 820, height: 1180 }, days(21, 26).map((d) => [d, 'child1']), { kidsPractice: JSON.stringify({ who: 'child1', caught: { child1: [1, 2] } }) });
-  ok((await k.textContent('.pfuse:not(.ptrade) h3')).includes('がったいけん ×2') && await k.isVisible('#pracFuse'), 'がったい：けん 2まい');
+  ok((await k.textContent('.pfuse:not(.ptrade):not(.tsume) h3')).includes('がったいけん ×2') && await k.isVisible('#pracFuse'), 'がったい：けん 2まい');
   await k.click('#pracFuse');
   ok((await k.$$eval('.pfpick button', (x) => x.length)) === 2, 'がったい：ずかんの 2ひきから えらぶ');
   await k.click('.pfpick button[data-id="0"]'); await k.click(`.pfpick button[data-id="${M1.id}"]`);
@@ -90,7 +90,7 @@ for (const [label, vp] of [['iPad よこ', { width: 1180, height: 820 }], ['iPad
   await k.click('#pracFxOk');
   const db = await DB(k);
   ok(db.practiceFusions?.[`child1__0__${M1.id}`]?.a === 0 && db.practiceFusions[`child1__0__${M1.id}`].b === M1.id, 'がったい：きろくが のこる');
-  ok((await k.textContent('.pfuse:not(.ptrade) h3')).includes('×1'), 'がったい：けんが へる');
+  ok((await k.textContent('.pfuse:not(.ptrade):not(.tsume) h3')).includes('×1'), 'がったい：けんが へる');
   await k.click('.pfilt button[data-f=fusion]');
   ok((await k.textContent('.pdexg')).includes(F.names[0]), 'ずかん：がったいの なかま');
   await k.click('.pfilt button[data-f=umi]');
