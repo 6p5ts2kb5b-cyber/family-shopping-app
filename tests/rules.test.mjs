@@ -479,3 +479,65 @@ test('うんちチェック：形のおかしい記録は拒否', async () => {
   await assertSucceeds(getDoc(doc(db, 'poopLogs/2026-12-01__child1')));                               // 前の形は読めて、消せる
   await assertSucceeds(deleteDoc(doc(db, 'poopLogs/2026-12-01__child1')));
 });
+
+// ==================== れんしゅう スタンプ（ヤマハ） ====================
+const stamp = (o = {}) => ({ date: '2026-12-26', child: 'child1', by: 'child1', at: serverTimestamp(), ...o });
+test('れんしゅう スタンプ：家族は読み書き・消せる', async () => {
+  for (const db of [owner(), wife()]) {
+    await assertSucceeds(setDoc(doc(db, 'practiceStamps/2026-12-26__child1'), stamp()));
+    await assertSucceeds(setDoc(doc(db, 'practiceStamps/2026-12-25__child3'), stamp({ date: '2026-12-25', child: 'child3', by: 'p:owner' })));
+    await assertSucceeds(getDocs(collection(db, 'practiceStamps')));
+    await assertSucceeds(deleteDoc(doc(db, 'practiceStamps/2026-12-26__child1')));
+  }
+});
+test('れんしゅう スタンプ：名簿外・未確認・匿名は読めない・書けない', async () => {
+  await seed('practiceStamps/2026-12-26__child1', { ...stamp(), at: Timestamp.now() });
+  await registerDevice();
+  for (const db of [stranger(), wife(false), anon(), tablet()]) {
+    await assertFails(getDoc(doc(db, 'practiceStamps/2026-12-26__child1')));
+    await assertFails(getDocs(collection(db, 'practiceStamps')));
+    await assertFails(setDoc(doc(db, 'practiceStamps/2026-12-26__child2'), stamp({ child: 'child2' })));
+  }
+});
+test('れんしゅう スタンプ：形のおかしい記録は拒否', async () => {
+  const db = owner();
+  await assertFails(setDoc(doc(db, 'practiceStamps/2026-12-26__child2'), stamp()));                       // 文書IDとちがう
+  await assertFails(setDoc(doc(db, 'practiceStamps/2026-12-26__child4'), stamp({ child: 'child4' })));
+  await assertFails(setDoc(doc(db, 'practiceStamps/12-26__child1'), stamp({ date: '12-26' })));
+  await assertFails(setDoc(doc(db, 'practiceStamps/2026-12-26__child1'), stamp({ extra: 1 })));
+  await assertFails(setDoc(doc(db, 'practiceStamps/2026-12-26__child1'), stamp({ at: Timestamp.fromMillis(1) })));
+  await assertFails(setDoc(doc(db, 'practiceStamps/2026-12-26__child1'), stamp({ by: 'x'.repeat(41) })));
+});
+
+// ==================== がったい しんか ====================
+const fu = (o = {}) => ({ child: 'child1', a: 3, b: 17, at: serverTimestamp(), ...o });
+test('がったい：家族は作れる・読める・消せる。上書きは できない', async () => {
+  const db = owner();
+  await assertSucceeds(setDoc(doc(db, 'practiceFusions/child1__3__17'), fu()));
+  await assertSucceeds(getDocs(collection(wife(), 'practiceFusions')));
+  await assertFails(setDoc(doc(db, 'practiceFusions/child1__3__17'), fu()));
+  await assertSucceeds(deleteDoc(doc(db, 'practiceFusions/child1__3__17')));
+});
+test('がったい：名簿外・匿名は だめ・形が おかしいのも だめ', async () => {
+  for (const db of [stranger(), anon(), wife(false)]) await assertFails(setDoc(doc(db, 'practiceFusions/child1__3__17'), fu()));
+  const db = owner();
+  await assertFails(setDoc(doc(db, 'practiceFusions/child1__3__3'), fu({ b: 3 })));
+  await assertFails(setDoc(doc(db, 'practiceFusions/child1__3__1000'), fu({ b: 1000 })));
+  await assertFails(setDoc(doc(db, 'practiceFusions/child2__3__17'), fu()));
+  await assertFails(setDoc(doc(db, 'practiceFusions/child1__3__17'), fu({ x: 1 })));
+  await assertFails(setDoc(doc(db, 'practiceFusions/child1__3__17'), fu({ a: '3' })));
+});
+
+// ==================== こうかん ====================
+const tr = (o = {}) => ({ a: 'child1', b: 'child2', am: 5, bm: 9, at: serverTimestamp(), ...o });
+test('こうかん：家族は作れる・読める。名簿外・匿名・形が おかしいのは だめ', async () => {
+  const db = owner();
+  await assertSucceeds(setDoc(doc(db, 'practiceTrades/1766800000000_child1_child2'), tr()));
+  await assertSucceeds(getDocs(collection(wife(), 'practiceTrades')));
+  await assertFails(setDoc(doc(db, 'practiceTrades/1766800000000_child1_child2'), tr()));   // うわがき
+  for (const x of [stranger(), anon(), wife(false)]) await assertFails(setDoc(doc(x, 'practiceTrades/1766800000001_child1_child2'), tr()));
+  await assertFails(setDoc(doc(db, 'practiceTrades/1766800000002_child1_child1'), tr({ b: 'child1' })));
+  await assertFails(setDoc(doc(db, 'practiceTrades/1766800000003_child2_child1'), tr()));
+  await assertFails(setDoc(doc(db, 'practiceTrades/1766800000004_child1_child2'), tr({ am: 1000 })));
+  await assertFails(setDoc(doc(db, 'practiceTrades/1766800000005_child1_child2'), tr({ x: 1 })));
+});
