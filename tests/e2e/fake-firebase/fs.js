@@ -39,6 +39,7 @@ function allowed(appName,kind,col,id){
     case 'outings':case 'outingChecks':case 'outingPhotos':return fam;
     case 'poopLogs':return fam;
     case 'practiceStamps':return fam;
+    case 'practiceFusions':return fam;
     case 'kidSettings':return id==='board'&&(R?fam||dev:fam);
     case 'familySettings':return R?(id==='children'&&(fam||dev))||(id==='parents'&&fam):fam&&(id==='children'||id==='parents');
     case 'kidDevices':return R?fam||self:own;

@@ -2,6 +2,8 @@
 // SHOTS=フォルダ を指定すると、スクリーンショットを保存
 import { chromium } from 'playwright';
 import fs from 'fs';
+import { monsterAt, fusion } from '../../lib/practice.js';
+const M1 = monsterAt('child1', 1), M2 = monsterAt('child1', 2);
 const F = new URL('./fake-firebase', import.meta.url).pathname;
 const BASE = 'http://localhost:8790/';
 const SHOTS = process.env.SHOTS || '';
@@ -59,19 +61,49 @@ for (const [label, vp] of [['iPad よこ', { width: 1180, height: 820 }], ['iPad
   await k.click('#pracGo'); await k.waitForTimeout(800);
   ok((await k.textContent('.pfx')).includes('ドレミアーナが ずかんに はいった'), `${label}：カード かんせい → ずかんへ`);
   await k.click('#pracFxOk');
-  ok(await k.isVisible('.pwild') && (await k.textContent('.pwild h3')).includes('ケンバン') && !(await k.$('#pracGo')), `${label}：あたらしい なかまが でてくる`);
+  ok(await k.isVisible('.pwild') && (await k.textContent('.pwild h3')).includes(M1.names[0]) && !(await k.$('#pracGo')), `${label}：あたらしい なかまが でてくる`);
   if (SHOTS) await k.screenshot({ path: `${SHOTS}/practice-${vp.width}-wild.png`, fullPage: true });
   await k.click('#pracCatch'); await k.waitForTimeout(2000);
-  ok((await k.textContent('.pfx')).includes('ケンバンが なかまに なった'), `${label}：つかまえた`);
+  ok((await k.textContent('.pfx')).includes(`${M1.names[0]}が なかまに なった`), `${label}：つかまえた`);
   await k.click('#pracFxOk');
-  ok((await k.textContent('.pmon h3')) === 'ケンバン' && (await k.textContent('.pdex h3')).includes('1／6') && (await k.textContent('.pdexg')).includes('ドレミアーナ'), `${label}：ずかんに 1ひき・いっしょに れんしゅう`);
+  ok((await k.textContent('.pmon h3')) === M1.names[0] && (await k.textContent('.pdex h3')).includes('みつけた 2／1000') && (await k.textContent('.pdexg')).includes('ドレミアーナ'), `${label}：ずかんに 1ひき・いっしょに れんしゅう`);
   ok(JSON.parse(await k.evaluate(() => localStorage.getItem('kidsPractice'))).caught.child1.includes(1), `${label}：つかまえたことは タブレットに おぼえる`);
   ok(await fits(k), `${label}：はみ出さない（ずかん）`);
   if (SHOTS) await k.screenshot({ path: `${SHOTS}/practice-${vp.width}-dex.png`, fullPage: true });
   ok(errs.length === 0, `${label}：エラーなし ${errs.join(' / ')}`);
   await c.close();
 }
-// 3) ルールが まだ
+// 3) がったい しんか：カード 2まい → けん 2まい → 2ひきを えらんで がったい・ずかん 1000しゅるいの ページ
+{
+  const { c, k, errs } = await open({ width: 820, height: 1180 }, days(21, 26).map((d) => [d, 'child1']), { kidsPractice: JSON.stringify({ who: 'child1', caught: { child1: [1, 2] } }) });
+  ok((await k.textContent('.pfuse h3')).includes('がったいけん ×2') && await k.isVisible('#pracFuse'), 'がったい：けん 2まい');
+  await k.click('#pracFuse');
+  ok((await k.$$eval('.pfpick button', (x) => x.length)) === 2, 'がったい：ずかんの 2ひきから えらぶ');
+  await k.click('.pfpick button[data-id="0"]'); await k.click(`.pfpick button[data-id="${M1.id}"]`);
+  const F = fusion(0, M1.id);
+  ok((await k.textContent('.pfprev')).includes(F.names[0]) && await k.isVisible('#pracFuseGo'), `がったい：できあがりが みえる（${F.names[0]}）`);
+  if (SHOTS) await k.screenshot({ path: `${SHOTS}/practice-fuse-pick.png`, fullPage: true });
+  await k.click('#pracFuseGo'); await k.waitForTimeout(500);
+  ok((await k.textContent('.pfx')).includes(`${F.names[0]}に なった`), 'がったい：おいわい');
+  if (SHOTS) await k.screenshot({ path: `${SHOTS}/practice-fuse.png` });
+  await k.click('#pracFxOk');
+  const db = await DB(k);
+  ok(db.practiceFusions?.[`child1__0__${M1.id}`]?.a === 0 && db.practiceFusions[`child1__0__${M1.id}`].b === M1.id, 'がったい：きろくが のこる');
+  ok((await k.textContent('.pfuse h3')).includes('×1'), 'がったい：けんが へる');
+  await k.click('.pfilt button[data-f=fusion]');
+  ok((await k.textContent('.pdexg')).includes(F.names[0]), 'ずかん：がったいの なかま');
+  await k.click('.pfilt button[data-f=umi]');
+  ok((await k.textContent('.ppage span')).includes('1／') && (await k.$$eval('.pdexg > div', (x) => x.length)) === 24, 'ずかん：うみの なかま（24ひきずつ ページ）');
+  await k.click('.ppage button:last-child');
+  ok((await k.textContent('.ppage span')).startsWith('2／'), 'ずかん：つぎの ページ');
+  await k.click('.pfilt button[data-f=all]');
+  ok((await k.textContent('.ppage span')) === '1／42', 'ずかん：ぜんぶで 1000しゅるい（42ページ）');
+  if (SHOTS) await k.screenshot({ path: `${SHOTS}/practice-dex-all.png`, fullPage: true });
+  ok(await fits(k), 'がったい・ずかん：はみ出さない');
+  ok(errs.length === 0, 'がったい：エラーなし ' + errs.join(' / '));
+  await c.close();
+}
+// 4) ルールが まだ
 {
   const { c, k } = await open({ width: 820, height: 1180 }, [], { fakeNoPracticeRules: '1' });
   ok(await k.isVisible('#pracNote') && (await k.textContent('#pracNote')).includes('ルールの こうしん'), 'ルールが まだの ときは おうちの ひとへの おしらせ');

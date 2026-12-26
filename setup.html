@@ -344,6 +344,21 @@ service cloud.firestore {
         && request.resource.data.by is string && request.resource.data.by.size() <= 40
         && request.resource.data.at == request.time;
     }
+    // がったい しんか（文書ID＝子ども__A__B、A・B は なかまの 番号 0〜999）
+    match /practiceFusions/{fusionId} {
+      allow read, delete: if family();
+      allow create: if family()
+        && fusionId.matches('^child[123]__[0-9]{1,3}__[0-9]{1,3}$')
+        && request.resource.data.keys().hasAll(['child', 'a', 'b', 'at'])
+        && request.resource.data.keys().hasOnly(['child', 'a', 'b', 'at'])
+        && request.resource.data.child in ['child1', 'child2', 'child3']
+        && request.resource.data.a is int && request.resource.data.b is int
+        && request.resource.data.a >= 0 && request.resource.data.a < 1000
+        && request.resource.data.b >= 0 && request.resource.data.b < 1000
+        && request.resource.data.a != request.resource.data.b
+        && fusionId == request.resource.data.child + '__' + string(request.resource.data.a) + '__' + string(request.resource.data.b)
+        && request.resource.data.at == request.time;
+    }
     match /{document=**} {
       allow read, write: if false;
     }

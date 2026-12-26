@@ -239,6 +239,19 @@ button.mday .pen{justify-self:end;font-size:14px;font-weight:800;color:var(--gre
 .pdexg div{background:#fff;border-radius:14px;border:2px solid #EFE6D2;padding:6px;text-align:center;font-size:15px;font-weight:800}
 .pdexg .mon{width:84px;height:84px;display:block;margin:0 auto}
 .pdexg small{display:block;color:var(--muted);font-size:12px}
+.pfilt{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+.pfilt button,.ppage button{min-height:44px;border-radius:12px;border:2px solid var(--line);background:#fff;font:inherit;font-size:16px;font-weight:800;padding:0 12px;color:var(--ink)}
+.pfilt button[aria-pressed=true]{background:var(--kc);border-color:var(--kc);color:#fff}
+.ppage{display:flex;align-items:center;justify-content:center;gap:12px;margin-top:8px;font-weight:800}
+.ppage button:disabled{opacity:.4}
+.pfuse{display:grid;gap:8px;background:linear-gradient(135deg,#FFF4FB,#EEF6FF);border:3px solid #E6D8F5;border-radius:20px;padding:12px}
+.pfuse h3{margin:0;font-size:clamp(18px,2.3vw,22px);color:#5E48B0}
+.pfpick{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:6px;max-height:300px;overflow:auto}
+.pfpick button{background:#fff;border:3px solid #EFE6D2;border-radius:14px;font:inherit;font-size:14px;font-weight:800;padding:4px;display:grid;justify-items:center;min-height:44px;color:var(--ink)}
+.pfpick button .mon{width:64px;height:64px}
+.pfpick button[aria-pressed=true]{border-color:#7B5BD6;background:#F3EEFF}
+.pfprev{display:grid;justify-items:center;font-size:20px}
+.pfprev .mon{width:120px;height:120px}
 .pwild{display:grid;justify-items:center;gap:8px;text-align:center;background:radial-gradient(circle at 50% 40%,#FFFFFF,#E7F4FF);border-radius:20px;padding:14px;border:3px solid #CFE8FA}
 .pwild h3{margin:0;font-size:clamp(22px,3vw,28px);color:#2F5F9E}
 .pwild .stage{position:relative;width:170px;height:170px;display:grid;place-items:center}
@@ -495,7 +508,7 @@ import {initializeFirestore,getFirestore,persistentLocalCache,persistentMultiple
 import {POOP,POOP_RESULTS,OUT_RESULTS,SECOND,SLOT,poopId,poopMap,slotOf} from "./lib/poop.js";
 import {THEMES,themeOf,splitOutings,countdown,fmtDayKids,sortSteps,stepKids,checkMap,checkId,KID_KEYS,hm} from "./lib/outing.js";
 import {motifSvg} from "./lib/outing-view.js";
-import {CARD,EVOLVE_AT,MONSTERS,PRACTICE_CHILDREN,stampId,stampRecord,byChild,progress,eventFor,streak} from "./lib/practice.js";
+import {CARD,EVOLVE_AT,MONSTERS,TOTAL,TYPES,fusion,PRACTICE_CHILDREN,stampId,stampRecord,byChild,progress,eventFor,streak,fusionId,fusionRecord,fusionState,canFusePair} from "./lib/practice.js";
 import {art,bubbleSvg} from "./lib/practice-art.js";
 import {firebaseConfig} from "./firebase-config.js?v=20261011-fix2";
 import {CHILD_IDS,boardFor,periodAt,isDone,setDone,pruneDone,toYmd,DEFAULT_EVENING_FROM} from "./lib/kid-notices.js";
@@ -741,13 +754,13 @@ function addShop(raw,btn){
 $('shopForm').addEventListener('submit',e=>{e.preventDefault();addShop($('shopIn').value)});
 // ---------- れんしゅう スタンプ（practiceStamps：1日1人1つ）。なかまは この アプリ だけの オリジナル ----------
 const PRAC_KEY='kidsPractice';
-const prac={stamps:[],err:'',loaded:false,who:'child1',caught:{},last:''};
+const prac={stamps:[],fusions:[],err:'',loaded:false,who:'child1',caught:{},last:'',filter:'found',page:0,fuse:null};
 try{const v=JSON.parse(store?.getItem(PRAC_KEY)||'null');if(v){if(PRACTICE_CHILDREN.includes(v.who))prac.who=v.who;if(v.caught&&typeof v.caught==='object')prac.caught=v.caught}}catch{}
 const savePrac=()=>{try{store?.setItem(PRAC_KEY,JSON.stringify({who:prac.who,caught:prac.caught}))}catch{}};
 const pracName=c=>state.names[c]||FALLBACK[c];
 const yesterday=t=>{const [y,m,d]=t.split('-').map(Number);return toYmd(new Date(y,m-1,d-1))};
 function drawPractice(){
-  $('pracWho').replaceChildren(...PRACTICE_CHILDREN.map(c=>{const b=el('button',{type:'button',textContent:pracName(c)});b.dataset.child=c;b.setAttribute('aria-pressed',c===prac.who);b.addEventListener('click',()=>{prac.who=c;savePrac();drawPractice()});return b}));
+  $('pracWho').replaceChildren(...PRACTICE_CHILDREN.map(c=>{const b=el('button',{type:'button',textContent:pracName(c)});b.dataset.child=c;b.setAttribute('aria-pressed',c===prac.who);b.addEventListener('click',()=>{prac.who=c;prac.fuse=null;prac.page=0;savePrac();drawPractice()});return b}));
   $('pracNote').hidden=!prac.err;
   $('pracNote').textContent=prac.err==='permission-denied'?'おうちの ひとへ：れんしゅう スタンプを つかうには、Firebaseの ルールの こうしんが ひつようです（設定ページの手順で1回だけ）。':'スタンプを よみこめませんでした。';
   if(prac.err||!prac.loaded){$('pracBox').replaceChildren();return}
@@ -772,16 +785,60 @@ function drawPractice(){
   const card=el('div',{className:'pcard',role:'img',ariaLabel:`スタンプ ${pr.inCard}こ／${CARD}こ`});
   for(let i=0;i<CARD;i++){const on=i<pr.inCard;const s=el('div',{className:'st'+(on?' on':'')+(EVOLVE_AT.includes(i+1)&&i+1<CARD?' ev':'')+(i===CARD-1?' goal':'')+(on&&i===pr.inCard-1&&prac.last===c?' new':''),textContent:on?'♪':String(i+1)});card.append(s)}
   box.append(card);prac.last='';
-  // ずかん：つかまえて さいごまで しんかした なかま
-  const dex=el('div',{className:'pdex'},el('h3',{textContent:`📖 ずかん（${new Set(pr.dex.map(m=>m.key)).size}／${MONSTERS.length}）`}));
+  // がったい しんか（カード 1まいで けん 1まい）
+  const dexIds=pr.dex.map(m=>m.id),fs=fusionState(c,dexIds,prac.fusions);
+  box.append(fusePanel(c,pr,dexIds,fs));
+  // ずかん：1000しゅるい。しぼりこみ と ページ
+  const found=new Set(dexIds);found.add(pr.mon.id);
+  const dex=el('div',{className:'pdex'},el('h3',{textContent:`📖 ずかん　みつけた ${found.size}／${TOTAL}${fs.list.length?`　がったい ${fs.list.length}`:''}`}));
+  const F=[['found','みつけた'],['all','ぜんぶ'],['oto','🎵 おと'],['umi','🌊 うみ'],['sora','☁️ そら'],['fusion','🔀 がったい']];
+  const fb=el('div',{className:'pfilt',role:'group',ariaLabel:'ずかんの しぼりこみ'});
+  for(const [v,l] of F){const b=el('button',{type:'button',textContent:l});b.dataset.f=v;b.setAttribute('aria-pressed',prac.filter===v);b.addEventListener('click',()=>{prac.filter=v;prac.page=0;drawPractice()});fb.append(b)}
+  dex.append(fb);
+  let items;
+  if(prac.filter==='fusion')items=fs.list.map(f=>({m:fusion(f.a,f.b),st:2,f:true}));
+  else{const pool=prac.filter==='found'?MONSTERS.filter(m=>found.has(m.id)):prac.filter==='all'?MONSTERS:MONSTERS.filter(m=>m.type===prac.filter);
+    items=pool.map(m=>({m,st:m.id===pr.mon.id&&!dexIds.includes(m.id)?pr.stage:2,cur:m.id===pr.mon.id&&!dexIds.includes(m.id),have:dexIds.includes(m.id),n:dexIds.filter(x=>x===m.id).length}))}
+  const PER=24,pages=Math.max(1,Math.ceil(items.length/PER));prac.page=Math.min(prac.page,pages-1);
   const g=el('div',{className:'pdexg'});
-  for(const m of MONSTERS){const n=pr.dex.filter(x=>x.key===m.key).length,cur=pr.mon.key===m.key;const d=el('div',{});
-    if(n){d.innerHTML=art(m,2,{size:84});d.append(m.names[2],el('small',{textContent:m.note+(n>1?` ×${n}`:'')}))}
-    else if(cur){d.innerHTML=art(m,pr.stage,{size:84});d.append(m.names[pr.stage],el('small',{textContent:'いっしょに れんしゅう ちゅう'}))}
-    else{d.innerHTML=art(m,0,{silhouette:true,size:84});d.append('？？？',el('small',{textContent:'まだ みつけて いない'}))}
+  for(const it of items.slice(prac.page*PER,prac.page*PER+PER)){const d=el('div',{}),m=it.m;
+    if(it.f){d.innerHTML=art(m,2,{size:84});d.append(m.names[0],el('small',{textContent:m.note}))}
+    else if(it.have){d.innerHTML=art(m,2,{size:84});d.append(`No.${m.id+1} ${m.names[2]}`,el('small',{textContent:TYPES[m.type]+'・'+m.note+(it.n>1?` ×${it.n}`:'')}))}
+    else if(it.cur){d.innerHTML=art(m,it.st,{size:84});d.append(`No.${m.id+1} ${m.names[it.st]}`,el('small',{textContent:'いっしょに れんしゅう ちゅう'}))}
+    else{d.innerHTML=art(m,0,{silhouette:true,size:84});d.append(`No.${m.id+1} ？？？`,el('small',{textContent:TYPES[m.type]+'の なかま'}))}
     g.append(d)}
-  dex.append(g);box.append(dex);
+  if(!items.length)g.append(el('p',{className:'small',textContent:prac.filter==='fusion'?'まだ がったい して いないよ。カードを 2まい かんせい させよう！':'まだ いないよ'}));
+  dex.append(g);
+  if(pages>1){const nav=el('div',{className:'ppage'});
+    const pv=el('button',{type:'button',textContent:'‹ まえ'});pv.disabled=prac.page===0;pv.addEventListener('click',()=>{prac.page--;drawPractice()});
+    const nx=el('button',{type:'button',textContent:'つぎ ›'});nx.disabled=prac.page>=pages-1;nx.addEventListener('click',()=>{prac.page++;drawPractice()});
+    nav.append(pv,el('span',{textContent:`${prac.page+1}／${pages}`}),nx);dex.append(nav)}
+  box.append(dex);
   $('pracBox').replaceChildren(box);
+}
+function fusePanel(c,pr,dexIds,fs){
+  const w=el('div',{className:'pfuse'});
+  w.append(el('h3',{textContent:`🔀 がったい しんか　がったいけん ×${fs.tickets}`}));
+  const kinds=[...new Set(dexIds)];
+  if(!fs.canFuse){w.append(el('p',{className:'small',textContent:kinds.length<2?'ずかんに 2ひき はいると、2ひきを がったい させて あたらしい なかまに できるよ！':'カードを かんせい させると がったいけんが もらえるよ！'}));return w}
+  if(!prac.fuse){const b=el('button',{type:'button',className:'pgo',textContent:'🔀 がったい する！'});b.id='pracFuse';b.addEventListener('click',()=>{prac.fuse=[];drawPractice()});w.append(b);return w}
+  w.append(el('p',{className:'small',textContent:prac.fuse.length<2?`がったい させる 2ひきを えらんでね（${prac.fuse.length}／2）`:'この 2ひきで がったい！'}));
+  const list=el('div',{className:'pfpick'});
+  for(const id of kinds){const m=MONSTERS[id],b=el('button',{type:'button'});b.dataset.id=id;b.setAttribute('aria-pressed',prac.fuse.includes(id));b.innerHTML=art(m,2,{size:64});b.append(m.names[2]);
+    b.addEventListener('click',()=>{const i=prac.fuse.indexOf(id);if(i>=0)prac.fuse.splice(i,1);else if(prac.fuse.length<2)prac.fuse.push(id);else prac.fuse=[prac.fuse[1],id];drawPractice()});list.append(b)}
+  w.append(list);
+  const row=el('div',{className:'psub'});
+  if(prac.fuse.length===2){const [a,b]=prac.fuse,f=fusion(a,b),ok=canFusePair(c,dexIds,prac.fusions,a,b);
+    const pv=el('div',{className:'pfprev'});pv.innerHTML=art(f,2,{size:120});pv.append(el('b',{textContent:ok?f.names[0]:'その くみあわせは もう つくったよ'}));w.append(pv);
+    if(ok){const go=el('button',{type:'button',className:'pgo',textContent:'✨ がったい！'});go.id='pracFuseGo';go.addEventListener('click',()=>doFuse(c,a,b));w.append(go)}}
+  const cx=el('button',{type:'button',textContent:'やめる'});cx.id='pracFuseCancel';cx.addEventListener('click',()=>{prac.fuse=null;drawPractice()});row.append(cx);w.append(row);
+  return w;
+}
+function doFuse(c,a,b){
+  const rec=fusionRecord(c,a,b),f=fusion(a,b);prac.fusions=[...prac.fusions,rec];prac.fuse=null;
+  setDoc(doc(db,'practiceFusions',fusionId(c,a,b)),{...rec,at:serverTimestamp()}).catch(e=>{console.warn('fusion',e?.code);prac.fusions=prac.fusions.filter(x=>x!==rec);drawPractice();setConn('err','がったいを おくれませんでした')});
+  drawPractice();
+  showFx('がったい しんか！',art(f,2),`${MONSTERS[a].names[2]}と ${MONSTERS[b].names[2]}が がったいして ${f.names[0]}に なった！`,true);
 }
 function wildPanel(c,k,pr){
   const w=el('div',{className:'pwild'});
@@ -853,6 +910,7 @@ function startBoard(){
   state.subs.push(onSnapshot(doc(db,'familySettings','children'),snap=>{state.names={...FALLBACK,...(snap.exists()?snap.data():{})};render()},onErr));
   subDinner();
   state.subs.push(onSnapshot(collection(db,'shoppingItems'),snap=>{shop.items=snap.docs.map(d=>({id:d.id,...d.data()}));shop.err='';if(tools.tab==='shop')drawShop()},e=>{console.warn('shop',e?.code);shop.err=e?.code||'error';if(tools.tab==='shop')drawShop()}));
+  state.subs.push(onSnapshot(collection(db,'practiceFusions'),snap=>{prac.fusions=snap.docs.map(d=>d.data());if(tools.tab==='practice')drawPractice()},e=>console.warn('fusion',e?.code)));
   state.subs.push(onSnapshot(collection(db,'practiceStamps'),snap=>{prac.stamps=snap.docs.map(d=>d.data());prac.err='';prac.loaded=true;if(tools.tab==='practice')drawPractice()},e=>{console.warn('practice',e?.code);prac.err=e?.code||'error';prac.loaded=true;if(tools.tab==='practice')drawPractice()}));
   state.subs.push(onSnapshot(collection(db,'shoppingFavorites'),snap=>{shop.favs=snap.docs.map(d=>({id:d.id,...d.data()}));if(tools.tab==='shop')drawShop()},e=>console.warn('favs',e?.code)));
   state.subs.push(onSnapshot(collection(db,'dinnerDishes'),snap=>{dishes=snap.docs.map(d=>({id:d.id,...d.data()}));if(mp.day)drawMenuPick()},e=>console.warn('dishes',e?.code)));

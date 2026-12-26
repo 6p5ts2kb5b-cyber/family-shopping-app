@@ -508,3 +508,22 @@ test('れんしゅう スタンプ：形のおかしい記録は拒否', async (
   await assertFails(setDoc(doc(db, 'practiceStamps/2026-12-26__child1'), stamp({ at: Timestamp.fromMillis(1) })));
   await assertFails(setDoc(doc(db, 'practiceStamps/2026-12-26__child1'), stamp({ by: 'x'.repeat(41) })));
 });
+
+// ==================== がったい しんか ====================
+const fu = (o = {}) => ({ child: 'child1', a: 3, b: 17, at: serverTimestamp(), ...o });
+test('がったい：家族は作れる・読める・消せる。上書きは できない', async () => {
+  const db = owner();
+  await assertSucceeds(setDoc(doc(db, 'practiceFusions/child1__3__17'), fu()));
+  await assertSucceeds(getDocs(collection(wife(), 'practiceFusions')));
+  await assertFails(setDoc(doc(db, 'practiceFusions/child1__3__17'), fu()));
+  await assertSucceeds(deleteDoc(doc(db, 'practiceFusions/child1__3__17')));
+});
+test('がったい：名簿外・匿名は だめ・形が おかしいのも だめ', async () => {
+  for (const db of [stranger(), anon(), wife(false)]) await assertFails(setDoc(doc(db, 'practiceFusions/child1__3__17'), fu()));
+  const db = owner();
+  await assertFails(setDoc(doc(db, 'practiceFusions/child1__3__3'), fu({ b: 3 })));
+  await assertFails(setDoc(doc(db, 'practiceFusions/child1__3__1000'), fu({ b: 1000 })));
+  await assertFails(setDoc(doc(db, 'practiceFusions/child2__3__17'), fu()));
+  await assertFails(setDoc(doc(db, 'practiceFusions/child1__3__17'), fu({ x: 1 })));
+  await assertFails(setDoc(doc(db, 'practiceFusions/child1__3__17'), fu({ a: '3' })));
+});
