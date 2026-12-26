@@ -114,7 +114,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .retry{min-height:56px;padding:0 24px;border:0;border-radius:16px;background:var(--green);color:#fff;font-size:20px;font-weight:800;margin-top:10px}
 .small{font-size:15px!important}
 /* でんごん・タイマー・とうひょうの切り替え */
-.tabs{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin:6px 0 8px}
+.tabs{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px;margin:6px 0 8px}
 .tabs button{min-height:52px;border:3px solid transparent;border-radius:14px;background:#fff;font-size:clamp(18px,2.4vw,22px);font-weight:900;color:var(--muted);display:flex;align-items:center;justify-content:center;gap:8px}
 .tabs button[aria-selected=true]{border-color:var(--green);background:var(--green-soft);color:var(--green)}
 .tabs svg{flex:none}
@@ -250,6 +250,28 @@ button.mday .pen{justify-self:end;font-size:14px;font-weight:800;color:var(--gre
 .ptrade h3{color:#2C7D50}
 .ptprev{display:flex;align-items:center;justify-content:center;gap:10px;font-size:34px;font-weight:900;color:#2C7D50}
 .ptprev .mon{width:90px;height:90px}
+.lookb{display:inline-flex;vertical-align:middle;margin-right:4px}.lookb .mon{width:46px;height:46px}
+.sjpt{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;background:#FFF6D8;border-radius:14px;padding:8px 14px}
+.sjpt b{font-size:clamp(22px,3vw,28px);color:#7A5300}.sjpt span{font-weight:800;color:var(--muted)}
+.sjviews button{min-height:52px;font-size:18px}
+.sjtasks{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.sjtask{min-height:84px;border-radius:16px;border:3px solid var(--ks);background:#fff;font:inherit;display:grid;justify-items:center;gap:2px;padding:6px;color:var(--ink);touch-action:manipulation}
+.sjtask .e{font-size:28px}.sjtask .n{font-size:16px;font-weight:800}.sjtask .p{font-size:15px;font-weight:900;color:#7A5300}
+.sjtask.done{background:var(--green-soft);border-color:var(--green)}.sjtask.done .p{color:var(--green)}
+.sjshop{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.sjitem{background:#fff;border:2px solid #EFE6D2;border-radius:14px;padding:6px;display:grid;justify-items:center;gap:2px;text-align:center}
+.sjitem .mon{width:76px;height:76px}.sjitem b{font-size:14px;line-height:1.3}.sjitem small{font-size:12px;color:var(--muted)}
+.sjitem button{min-height:44px;width:100%;border-radius:10px;border:0;background:var(--kc);color:#fff;font:inherit;font-weight:900;font-size:15px}
+.sjitem button:disabled{background:#D8D2C4;color:#6E6757}
+.sjdress .mon{width:clamp(140px,24vw,180px);height:auto}
+.sjstar{color:#D9A93A!important;font-size:22px!important;letter-spacing:2px}
+.sjtips{margin:4px 0 0;padding-left:1.1em;font-size:15px;font-weight:700;line-height:1.5}
+.sjh{margin:0;font-size:18px}
+.sjmonpick button .mon{width:56px;height:56px}
+.sjslot{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.sjslot b{width:100%;font-size:16px}
+.sjslot button{min-height:44px;min-width:44px;border-radius:12px;border:3px solid #fff;box-shadow:0 0 0 2px var(--line);font:inherit;font-weight:800;background:#fff}
+.sjslot button[aria-pressed=true]{box-shadow:0 0 0 4px var(--kc)}
 .pfilt{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
 .pfilt button,.ppage button{min-height:44px;border-radius:12px;border:2px solid var(--line);background:#fff;font:inherit;font-size:16px;font-weight:800;padding:0 12px;color:var(--ink)}
 .pfilt button[aria-pressed=true]{background:var(--kc);border-color:var(--kc);color:#fff}
@@ -391,6 +413,7 @@ button.mday .pen{justify-self:end;font-size:14px;font-weight:800;color:var(--gre
     <button type="button" role="tab" data-tool="menu" aria-selected="false"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11h18a9 9 0 0 1-18 0z"/><path d="M8 7c0-1.5 1-2 1-3.5M12 7c0-1.5 1-2 1-3.5M16 7c0-1.5 1-2 1-3.5"/></svg>ごはん</button>
     <button type="button" role="tab" data-tool="shop" aria-selected="false"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h2l2.4 11h10.2L20 8H7"/><circle cx="9.5" cy="19.5" r="1.5"/><circle cx="17" cy="19.5" r="1.5"/></svg>かいもの</button>
     <button type="button" role="tab" data-tool="practice" aria-selected="false"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg>れんしゅう</button>
+    <button type="button" role="tab" data-tool="souji" aria-selected="false"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4l6 6M4 20l9-9M9 11l4 4M3 21c2-1 4-3 5-5"/></svg>おそうじ</button>
     <button type="button" role="tab" data-tool="outing" aria-selected="false"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 21V5l7-2 7 2v16"/><path d="M9 21v-5h6v5M9 9h.01M15 9h.01M9 13h.01M15 13h.01"/></svg>おでかけ</button>
     <button type="button" role="tab" data-tool="vote" aria-selected="false"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12l3 3 6-7"/><path d="M14 5h6M14 11h6M4 19h16"/></svg>とうひょう</button>
   </div>
@@ -511,6 +534,15 @@ button.mday .pen{justify-self:end;font-size:14px;font-weight:800;color:var(--gre
     </div>
   </section>
   <div id="pracFx" hidden></div>
+  <!-- おそうじ：ポイント → なかまの ようふく → きせかえ → なまえの よこに だす -->
+  <section id="toolSouji" class="tool" hidden aria-label="おそうじ">
+    <div class="panel prac">
+      <h2 class="mtitle">🧹 おそうじ ＆ きせかえ</h2>
+      <div class="pwho" id="sjWho" role="group" aria-label="だれの おそうじ？"></div>
+      <div id="sjBox"></div>
+      <p class="small" id="sjNote" hidden></p>
+    </div>
+  </section>
   <section id="toolOuting" class="tool" hidden aria-label="おでかけ">
     <div id="koBox"></div>
   </section>
@@ -536,6 +568,8 @@ import {THEMES,themeOf,splitOutings,countdown,fmtDayKids,sortSteps,stepKids,chec
 import {motifSvg} from "./lib/outing-view.js";
 import {CARD,EVOLVE_AT,MONSTERS,TOTAL,TYPES,fusion,PRACTICE_CHILDREN,stampId,stampRecord,byChild,progress,eventFor,streak,fusionId,fusionRecord,fusionState,canFusePair,tradeId,tradeRecord,applyTrades} from "./lib/practice.js";
 import {art,bubbleSvg,trainerSvg,melodyBall,TRAINER_COLORS,defaultTrainer} from "./lib/practice-art.js";
+import {ITEMS,SLOTS,SLOT_NAME,SEASON_NAME,itemById,dropsUntil,coordTips,seasonOf,comboCount} from "./lib/closet.js";
+import {TASKS,logId,logRecord,pointsOf,SOUJI_MONS,soujiMonster,soujiEarned,soujiNext} from "./lib/souji.js";
 import {EVENTS,eventsOn,nextEvent,eventProgress,earnedEvents,eventMonster,rangeOf,md} from "./lib/events.js";
 import {firebaseConfig} from "./firebase-config.js?v=20261011-fix2";
 import {CHILD_IDS,boardFor,periodAt,isDone,setDone,pruneDone,toYmd,DEFAULT_EVENING_FROM} from "./lib/kid-notices.js";
@@ -663,7 +697,7 @@ function render(){
     const sec=el('section',{className:'kid'+(total&&done===total?' alldone':'')});
     sec.dataset.child=c;
     sec.append(
-      el('h2',{},el('span',{className:'name',textContent:state.names[c]||FALLBACK[c]}),el('span',{className:'count',textContent:total?`${done} / ${total} できた`:''})),
+      el('h2',{},lookBadge(c),el('span',{className:'name',textContent:state.names[c]||FALLBACK[c]}),el('span',{className:'count',textContent:total?`${done} / ${total} できた`:''})),
       el('div',{className:'bar',ariaHidden:'true'},el('span',{style:`width:${total?Math.round(done/total*100):0}%`})),
       el('p',{className:'all',textContent:'🎉 ぜんぶできた！'}));
     const ul=el('ul',{className:'list'});
@@ -994,6 +1028,124 @@ function removeStamp(c,date){
   deleteDoc(doc(db,'practiceStamps',stampId(date,c))).catch(e=>{console.warn('practice',e?.code);prac.stamps=[...prac.stamps,...prev];drawPractice();setConn('err','スタンプを けせませんでした')});
 }
 addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('pracFx').hidden)$('pracFxOk')?.click()});
+// ---------- おそうじ ＆ きせかえ（cleaningLogs・practiceCloset・practiceLooks） ----------
+const sj={logs:[],closet:[],looks:{},loaded:{},err:'',view:'clean',shopG:{},slot:'all',page:0,edit:null,newOnly:false};
+const redrawSj=()=>{if(tools.tab==='souji')drawSouji();try{render()}catch(e){console.warn('render',e)}};
+const ownedOf=c=>sj.closet.filter(x=>x.child===c).map(x=>x.item);
+// なかまの あつまり（ずかん・いまの なかま・イベント・おそうじ・がったい）→ きせかえ できる なかま
+function myMons(c){
+  const n=byChild(prac.stamps)[c].length,pr=progress(c,n);
+  const allDex=applyTrades(Object.fromEntries(PRACTICE_CHILDREN.map(x=>[x,progress(x,byChild(prac.stamps)[x].length).dex.map(m=>m.id)])),prac.trades);
+  const out=[{key:'cur',m:pr.mon,st:pr.stage,label:pr.name}];
+  for(const id of [...new Set(allDex[c])])out.push({key:'m'+id,m:MONSTERS[id],st:2,label:MONSTERS[id].names[2]});
+  for(const x of earnedEvents(byChild(prac.stamps)[c]))out.push({key:'e:'+x.ev.id,m:eventMonster(x.ev),st:2,label:x.ev.mon.name});
+  const pt=pointsOf(c,sj.logs,ownedOf(c),toYmd(now()));
+  for(const s of soujiEarned(pt.earned))out.push({key:s.id,m:soujiMonster(s),st:2,label:s.name});
+  for(const f of fusionState(c,allDex[c],prac.fusions).list){const m=fusion(f.a,f.b);out.push({key:'f:'+f.a+'x'+f.b,m,st:2,label:m.names[0]})}
+  return out;
+}
+const lookOf=c=>{const L=sj.looks[c]||{};const mons=myMons(c);const mm=mons.find(x=>x.key===L.mon)||mons[0];const clothes={};for(const k of SLOTS)if(L[k]){const it=itemById(L[k]);if(it&&ownedOf(c).includes(L[k]))clothes[k]=it}return{mm,clothes,L}};
+function lookBadge(c){
+  const L=sj.looks[c];const sp=el('span',{className:'lookb'});
+  if(!L||!L.mon)return sp;
+  try{const {mm,clothes}=lookOf(c);sp.innerHTML=art(mm.m,mm.st,{size:46,clothes});sp.title=mm.label}catch(e){console.warn('look',e)}
+  return sp;
+}
+function drawSouji(){
+  $('sjWho').replaceChildren(...PRACTICE_CHILDREN.map(c=>{const b=el('button',{type:'button',textContent:pracName(c)});b.dataset.child=c;b.setAttribute('aria-pressed',c===prac.who);b.addEventListener('click',()=>{prac.who=c;sj.edit=null;sj.page=0;savePrac();drawSouji()});return b}));
+  $('sjNote').hidden=!sj.err;
+  $('sjNote').textContent=sj.err==='permission-denied'?'おうちの ひとへ：おそうじ・きせかえを つかうには、Firebaseの ルールの こうしんが ひつようです（設定ページの手順で1回だけ）。':'よみこめませんでした。';
+  if(sj.err){$('sjBox').replaceChildren();return}
+  const c=prac.who,today=toYmd(now()),owned=ownedOf(c),pt=pointsOf(c,sj.logs,owned,today);
+  const box=el('div',{className:'pbox'});box.dataset.child=c;
+  const head=el('div',{className:'sjpt'},el('b',{textContent:`⭐ ${pt.left} ポイント`}),el('span',{textContent:`ためた ${pt.earned}・つかった ${pt.spent}`}));
+  box.append(head);
+  const views=[['clean','🧹 おそうじ'],['shop','🛍️ おみせ'],['dress','🪞 きせかえ']];
+  const vb=el('div',{className:'pfilt sjviews',role:'tablist'});
+  for(const [v,l] of views){const b=el('button',{type:'button',textContent:l});b.dataset.v=v;b.setAttribute('aria-pressed',sj.view===v);b.addEventListener('click',()=>{sj.view=v;sj.page=0;drawSouji()});vb.append(b)}
+  box.append(vb);
+  if(sj.view==='clean')box.append(...cleanView(c,pt,today));
+  else if(sj.view==='shop')box.append(...shopView(c,pt,today));
+  else box.append(...dressView(c,today));
+  $('sjBox').replaceChildren(box);
+}
+function cleanView(c,pt,today){
+  const g=el('div',{className:'sjtasks'});
+  for(const t of TASKS){const done=pt.todayDone.has(t.id);const b=el('button',{type:'button',className:'sjtask'+(done?' done':'')});b.dataset.task=t.id;b.setAttribute('aria-pressed',done);
+    b.append(el('span',{className:'e',textContent:t.emoji}),el('span',{className:'n',textContent:t.name}),el('span',{className:'p',textContent:done?'できた！':`+${t.pt}`}));
+    b.addEventListener('click',()=>done?undoClean(c,today,t):doClean(c,today,t,b));g.append(b)}
+  const nx=soujiNext(pt.earned),got=soujiEarned(pt.earned);
+  const mons=el('div',{className:'pfuse sjmons'},el('h3',{textContent:`🧽 おそうじの なかま ${got.length}／${SOUJI_MONS.length}`}));
+  const row=el('div',{className:'pdexg'});
+  for(const s of SOUJI_MONS){const d=el('div',{}),have=pt.earned>=s.at;d.innerHTML=art(soujiMonster(s),2,{size:72,silhouette:!have});d.append(have?s.name:'？？？',el('small',{textContent:have?s.note:`${s.at}ポイントで くる`}));row.append(d)}
+  mons.append(row);
+  if(nx)mons.insertBefore(el('p',{className:'small',textContent:`あと ${nx.at-pt.earned}ポイントで あたらしい なかまが くるよ！`}),row);
+  return [el('p',{className:'small',textContent:'おそうじ したら おしてね（1日 1かいずつ）。ポイントで なかまの ようふくが かえるよ！'}),g,mons];
+}
+function doClean(c,date,t,btn){
+  const before=pointsOf(c,sj.logs,ownedOf(c),date).earned;
+  const rec=logRecord(date,c,t.id);sj.logs=[...sj.logs,rec];drawSouji();
+  const nb=$('sjBox').querySelector(`[data-task="${t.id}"]`);if(nb)burstAt(nb,{count:18,spread:110});
+  const after=before+t.pt,newMon=SOUJI_MONS.find(s=>before<s.at&&after>=s.at);
+  if(newMon)setTimeout(()=>showFx(`${newMon.name}が きたよ！`,art(soujiMonster(newMon),2),`おそうじ ${newMon.at}ポイント たっせい！ ${newMon.note}`,false),400);
+  setDoc(doc(db,'cleaningLogs',logId(date,c,t.id)),{...rec,at:serverTimestamp()}).catch(e=>{console.warn('clean',e?.code);sj.logs=sj.logs.filter(x=>x!==rec);drawSouji();setConn('err','おくれませんでした')});
+}
+function undoClean(c,date,t){
+  const prev=sj.logs.filter(x=>x.child===c&&x.date===date&&x.task===t.id);sj.logs=sj.logs.filter(x=>!prev.includes(x));drawSouji();
+  deleteDoc(doc(db,'cleaningLogs',logId(date,c,t.id))).catch(e=>{console.warn('clean',e?.code);sj.logs=[...sj.logs,...prev];drawSouji()});
+}
+function shopView(c,pt,today){
+  const out=[];const g=sj.shopG[c]||'all';
+  const gb=el('div',{className:'pfilt'});
+  for(const [v,l] of [['all','ぜんぶ'],['girl','👗 おんなのこ'],['boy','👕 おとこのこ']]){const b=el('button',{type:'button',textContent:l});b.dataset.g=v;b.setAttribute('aria-pressed',g===v);b.addEventListener('click',()=>{sj.shopG[c]=v;sj.page=0;drawSouji()});gb.append(b)}
+  const nb=el('button',{type:'button',textContent:'🆕 しんさく'});nb.dataset.g='new';nb.setAttribute('aria-pressed',sj.newOnly);nb.addEventListener('click',()=>{sj.newOnly=!sj.newOnly;sj.page=0;drawSouji()});gb.append(nb);
+  const sb=el('div',{className:'pfilt'});
+  for(const v of ['all',...SLOTS]){const b=el('button',{type:'button',textContent:v==='all'?'ぜんぶ':SLOT_NAME[v]});b.dataset.slot=v;b.setAttribute('aria-pressed',sj.slot===v);b.addEventListener('click',()=>{sj.slot=v;sj.page=0;drawSouji()});sb.append(b)}
+  const drops=dropsUntil(today);
+  let list=[...drops,...ITEMS];if(sj.newOnly)list=drops;
+  if(g!=='all')list=list.filter(x=>x.gender===g);if(sj.slot!=='all')list=list.filter(x=>x.slot===sj.slot);
+  const se=seasonOf(today);list=[...list.filter(x=>x.seasons.includes(se)),...list.filter(x=>!x.seasons.includes(se))];
+  const owned=new Set(ownedOf(c)),{mm}=lookOf(c);
+  const PER=24,pages=Math.max(1,Math.ceil(list.length/PER));sj.page=Math.min(sj.page,pages-1);
+  const grid=el('div',{className:'sjshop'});
+  for(const it of list.slice(sj.page*PER,sj.page*PER+PER)){const d=el('div',{className:'sjitem'});const pic=el('div',{});pic.innerHTML=art(mm.m,mm.st,{size:76,clothes:{[it.slot]:it}});d.append(pic);
+    d.append(el('b',{textContent:it.name}),el('small',{textContent:`${SLOT_NAME[it.slot]}・${it.seasons.map(x=>SEASON_NAME[x]).join('')}${it.drop?'・🆕':''}${it.trend?'・はやり':''}`}));
+    const have=owned.has(it.id);const b=el('button',{type:'button',textContent:have?'もってる':`⭐${it.cost}で かう`});b.dataset.buy=it.id;b.disabled=have||pt.left<it.cost;
+    b.addEventListener('click',()=>buyItem(c,it));d.append(b);grid.append(d)}
+  out.push(el('p',{className:'small',textContent:`ぜんぶで ${(ITEMS.length+drops.length).toLocaleString()}しゅるい・くみあわせは ${comboCount([...ITEMS,...drops]).toLocaleString()}とおり いじょう！ きせつごとに 🆕しんさくが でるよ。`}),gb,sb,grid);
+  if(pages>1){const nav=el('div',{className:'ppage'});const pv=el('button',{type:'button',textContent:'‹ まえ'});pv.disabled=sj.page===0;pv.addEventListener('click',()=>{sj.page--;drawSouji()});const nx=el('button',{type:'button',textContent:'つぎ ›'});nx.disabled=sj.page>=pages-1;nx.addEventListener('click',()=>{sj.page++;drawSouji()});nav.append(pv,el('span',{textContent:`${sj.page+1}／${pages}`}),nx);out.push(nav)}
+  return out;
+}
+function buyItem(c,it){
+  const rec={child:c,item:it.id};sj.closet=[...sj.closet,rec];drawSouji();
+  const b=$('sjBox').querySelector(`[data-buy="${it.id}"]`);if(b)burstAt(b,{count:16,spread:90});
+  setDoc(doc(db,'practiceCloset',`${c}__${it.id}`),{...rec,at:serverTimestamp()}).catch(e=>{console.warn('closet',e?.code);sj.closet=sj.closet.filter(x=>x!==rec);drawSouji();setConn('err','かえませんでした')});
+}
+function dressView(c,today){
+  const {mm,clothes,L}=lookOf(c),owned=ownedOf(c).map(id=>itemById(id)).filter(Boolean);
+  const big=el('div',{className:'pmon sjdress'});big.innerHTML=art(mm.m,mm.st,{size:170,clothes});
+  const tip=coordTips(Object.fromEntries(Object.entries(clothes).map(([k,v])=>[k,v.id])),today);
+  const info=el('div',{},el('h3',{textContent:mm.label}),el('p',{className:'sjstar',textContent:tip.score?'⭐'.repeat(tip.score)+'☆'.repeat(5-tip.score):''}));
+  const ul=el('ul',{className:'sjtips'});for(const t of tip.tips.slice(0,4))ul.append(el('li',{textContent:t}));info.append(ul);big.append(info);
+  const out=[big,el('p',{className:'small',textContent:'きせかえた なかまは、でんごんの がめんの なまえの よこに でるよ。'})];
+  // なかまを えらぶ
+  const mons=myMons(c),ml=el('div',{className:'pfpick sjmonpick'});
+  for(const x of mons){const b=el('button',{type:'button'});b.dataset.mon=x.key;b.setAttribute('aria-pressed',x.key===mm.key);b.innerHTML=art(x.m,x.st,{size:56});b.append(x.label);b.addEventListener('click',()=>saveLook(c,{...L,mon:x.key}));ml.append(b)}
+  out.push(el('h3',{className:'sjh',textContent:'だれに きせる？'}),ml);
+  for(const slot of SLOTS){const mine=owned.filter(x=>x.slot===slot);if(!mine.length)continue;
+    const row=el('div',{className:'sjslot'},el('b',{textContent:SLOT_NAME[slot]}));
+    const none=el('button',{type:'button',textContent:'なし'});none.dataset.wear=slot+':';none.setAttribute('aria-pressed',!L[slot]);none.addEventListener('click',()=>saveLook(c,{...L,mon:mm.key,[slot]:''}));row.append(none);
+    for(const it of mine){const b=el('button',{type:'button',className:'sjsw',title:it.name,ariaLabel:it.name});b.dataset.wear=slot+':'+it.id;b.style.background=it.color;b.setAttribute('aria-pressed',L[slot]===it.id);
+      b.addEventListener('click',()=>{const nl={...L,mon:mm.key,[slot]:it.id};if(slot==='dress'){nl.top='';nl.bottom=''}if(slot==='top'||slot==='bottom')nl.dress='';saveLook(c,nl)});row.append(b)}
+    out.push(row)}
+  if(!owned.length)out.push(el('p',{className:'small',textContent:'まだ ようふくが ないよ。おそうじ して 🛍️おみせで かおう！'}));
+  return out;
+}
+function saveLook(c,L){
+  const rec={mon:String(L.mon||'cur').slice(0,24)};for(const k of SLOTS)rec[k]=String(L[k]||'').slice(0,24);
+  sj.looks={...sj.looks,[c]:rec};drawSouji();
+  setDoc(doc(db,'practiceLooks',c),{...rec,at:serverTimestamp()}).catch(e=>{console.warn('look',e?.code);setConn('err','きせかえを おくれませんでした')});
+}
 // ゆうがたの でんごんの うえに「きょうの ゆうごはん」
 function drawTonight(){
   const dish=dinner[toYmd(now())]||'',show=!!dish&&currentPeriod()==='evening';
@@ -1027,6 +1179,10 @@ function startBoard(){
   state.subs.push(onSnapshot(doc(db,'familySettings','children'),snap=>{state.names={...FALLBACK,...(snap.exists()?snap.data():{})};render()},onErr));
   subDinner();
   state.subs.push(onSnapshot(collection(db,'shoppingItems'),snap=>{shop.items=snap.docs.map(d=>({id:d.id,...d.data()}));shop.err='';if(tools.tab==='shop')drawShop()},e=>{console.warn('shop',e?.code);shop.err=e?.code||'error';if(tools.tab==='shop')drawShop()}));
+  const sjSub=(col,f)=>state.subs.push(onSnapshot(collection(db,col),snap=>{f(snap);sj.loaded[col]=true;sj.err='';redrawSj()},e=>{console.warn(col,e?.code);sj.err=e?.code||'error';sj.loaded[col]=true;redrawSj()}));
+  sjSub('cleaningLogs',snap=>{sj.logs=snap.docs.map(d=>d.data())});
+  sjSub('practiceCloset',snap=>{sj.closet=snap.docs.map(d=>d.data())});
+  sjSub('practiceLooks',snap=>{sj.looks=Object.fromEntries(snap.docs.map(d=>[d.id,d.data()]))});
   state.subs.push(onSnapshot(collection(db,'practiceTrades'),snap=>{prac.trades=snap.docs.map(d=>({...d.data(),_id:d.id}));if(tools.tab==='practice')drawPractice()},e=>console.warn('trade',e?.code)));
   state.subs.push(onSnapshot(collection(db,'practiceFusions'),snap=>{prac.fusions=snap.docs.map(d=>d.data());if(tools.tab==='practice')drawPractice()},e=>console.warn('fusion',e?.code)));
   state.subs.push(onSnapshot(collection(db,'practiceStamps'),snap=>{prac.stamps=snap.docs.map(d=>d.data());prac.err='';prac.loaded=true;if(tools.tab==='practice')drawPractice()},e=>{console.warn('practice',e?.code);prac.err=e?.code||'error';prac.loaded=true;if(tools.tab==='practice')drawPractice()}));
@@ -1133,7 +1289,8 @@ function freshDay(){const t=todayYmd();if(tools.doneDate!==t){tools.doneDate=t;t
 for(const b of document.querySelectorAll('.tabs button'))b.addEventListener('click',()=>{tools.tab=b.dataset.tool;renderTools()});
 function renderTools(){
   for(const b of document.querySelectorAll('.tabs button'))b.setAttribute('aria-selected',b.dataset.tool===tools.tab);
-  $('toolNotes').hidden=tools.tab!=='notes';$('toolTimer').hidden=tools.tab!=='timer';$('toolVote').hidden=tools.tab!=='vote';$('toolMenu').hidden=tools.tab!=='menu';$('toolShop').hidden=tools.tab!=='shop';$('toolOuting').hidden=tools.tab!=='outing';$('toolPractice').hidden=tools.tab!=='practice';
+  $('toolNotes').hidden=tools.tab!=='notes';$('toolTimer').hidden=tools.tab!=='timer';$('toolVote').hidden=tools.tab!=='vote';$('toolMenu').hidden=tools.tab!=='menu';$('toolShop').hidden=tools.tab!=='shop';$('toolOuting').hidden=tools.tab!=='outing';$('toolPractice').hidden=tools.tab!=='practice';$('toolSouji').hidden=tools.tab!=='souji';
+  if(tools.tab==='souji')drawSouji();
   if(tools.tab==='practice')drawPractice();
   if(tools.tab==='outing')drawOuting();
   if(tools.tab==='menu')drawMenu();
