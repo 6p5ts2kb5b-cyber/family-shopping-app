@@ -324,6 +324,7 @@ button.mday .pen{justify-self:end;font-size:14px;font-weight:800;color:var(--gre
 .tshand{display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:center}
 .tsh{min-height:48px;min-width:56px;border-radius:10px;border:2px solid #7A5530;background:#FCEFD0;font:inherit;font-size:20px;font-weight:900}
 .tsh.sel{background:#FFD54A}.tsh.hint{box-shadow:0 0 0 4px #FFD54A}
+.tsquiz{display:grid;gap:8px}.tsq{margin:0;font-size:clamp(20px,2.8vw,26px);font-weight:900;line-height:1.4}
 .tsmsg{margin:0;text-align:center;font-size:18px;font-weight:900;color:#B0463A}.tsmsg.ok{color:var(--green)}
 .pfilt{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
 .pfilt button,.ppage button{min-height:44px;border-radius:12px;border:2px solid var(--line);background:#fff;font:inherit;font-size:16px;font-weight:800;padding:0 12px;color:var(--ink)}
@@ -965,7 +966,10 @@ function tsumePanel(c,today){
   const rec=(prac.tsume||{})[c]||{},solvedToday=rec.date===today&&rec.ok,count=rec.count||0;
   const w=el('div',{className:'pfuse tsume'});
   w.append(el('h3',{textContent:`♟️ きょうの 1手づめ しょうぎ${solvedToday?' ✅':''}`}),el('p',{className:'small',textContent:`ヤマハ がんばった ごほうび！ 1手で 玉を つませよう。とけた かず：${count}`}));
-  if(!ts.open){const b=el('button',{type:'button',className:'pgo',textContent:solvedToday?'♟️ もういちど みる':'♟️ つめしょうぎを する！'});b.id='tsOpen';b.addEventListener('click',()=>{ts.open=true;ts.sel=null;ts.ask=null;ts.msg='';ts.hint=false;drawPractice()});w.append(b);return w}
+  if(ts.quiz){w.append(shogiQuiz());return w}
+  if(!ts.open){const b=el('button',{type:'button',className:'pgo',textContent:solvedToday?'♟️ もういちど みる':'♟️ つめしょうぎを する！'});b.id='tsOpen';b.addEventListener('click',()=>{ts.open=true;ts.sel=null;ts.ask=null;ts.msg='';ts.hint=false;drawPractice()});
+    const q=el('button',{type:'button',className:'ptcedit',textContent:'🔰 はじめての しょうぎ クイズ（こまの うごき・ルール）'});q.id='tsQuiz';q.addEventListener('click',()=>{ts.quiz={qs:makeSet('sg',rngNow(),5),i:0,ok:0,fb:null,hint:false};drawPractice()});
+    w.append(b,q);return w}
   const pz=decode(PUZZLES[tsIndex(c,today)]),sol=solutions(pz)[0];
   const hintFrom=sol.drop?'h'+sol.drop:sol.from.join(',');
   const legal=ts.sel?tsMoves(pz.b,0,pz.hand).filter(m=>ts.sel.startsWith('h')?m.drop===ts.sel.slice(1):m.from&&m.from.join(',')===ts.sel):[];
@@ -988,6 +992,21 @@ function tsumePanel(c,today){
   row.append(hb,cl);w.append(row,el('p',{className:'small',textContent:'さかさまの こまが あいて、あおい もじの こまが じぶんの こま。じぶんの こまか もちごまを 1かい うごかして「玉」を つませよう。'}));
   return w;
 }
+function shogiQuiz(){
+  const Z=ts.quiz,box=el('div',{className:'tsquiz'});
+  if(Z.i>=Z.qs.length){box.append(el('p',{className:'tsmsg ok',textContent:`🎉 ${Z.qs.length}もん ちゅう ${Z.ok}もん せいかい！${Z.ok===Z.qs.length?' しょうぎ はかせ！':''}`}));
+    const again=el('button',{type:'button',className:'pgo',textContent:'もういちど'});again.id='sqAgain';again.addEventListener('click',()=>{ts.quiz={qs:makeSet('sg',rngNow(),5),i:0,ok:0,fb:null,hint:false};drawPractice()});
+    const cl=el('button',{type:'button',className:'ptcedit',textContent:'おわる'});cl.id='sqClose';cl.addEventListener('click',()=>{ts.quiz=null;drawPractice()});box.append(again,cl);return box}
+  const Q=Z.qs[Z.i];
+  box.append(el('small',{textContent:`🔰 もんだい ${Z.i+1}／${Z.qs.length}`}),el('p',{className:'tsq',textContent:Q.q}));
+  if(Z.fb){box.append(el('p',{className:'tsmsg'+(Z.fb.ok?' ok':''),textContent:Z.fb.ok?'⭕ せいかい！':`❌ こたえは「${Q.choices[Q.answer]}」`}),el('p',{className:'rpex',textContent:Q.hint}));
+    const nx=el('button',{type:'button',className:'pgo',textContent:'つぎへ ▶'});nx.id='sqNext';nx.addEventListener('click',()=>{Z.i++;Z.fb=null;Z.hint=false;drawPractice()});box.append(nx);return box}
+  const ch=el('div',{className:'rpch'});
+  Q.choices.forEach((t,ix)=>{const b=el('button',{type:'button',textContent:t});b.dataset.i=ix;b.addEventListener('click',()=>{const okk=ix===Q.answer;if(okk)Z.ok++;Z.fb={ok:okk};drawPractice();if(okk){const t2=$('pracBox').querySelector('.tsquiz');if(t2)burstAt(t2,{count:16,spread:100})}});ch.append(b)});
+  const hb=el('button',{type:'button',className:'rphint',textContent:Z.hint?`💡 ${Q.hint}`:'💡 ヒントを みる'});hb.id='sqHint';hb.addEventListener('click',()=>{Z.hint=true;drawPractice()});
+  box.append(ch,hb);return box;
+}
+if(localStorage.getItem('fakeDB'))window.__sqTest=()=>ts.quiz;
 function tsTap(c,today,pz,k){
   const p=pz.b[+k.split(',')[0]][+k.split(',')[1]];
   if(ts.sel){const legal=tsMoves(pz.b,0,pz.hand).filter(m=>(ts.sel.startsWith('h')?m.drop===ts.sel.slice(1):m.from&&m.from.join(',')===ts.sel)&&m.to.join(',')===k);

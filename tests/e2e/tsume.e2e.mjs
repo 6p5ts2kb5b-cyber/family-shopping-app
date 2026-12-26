@@ -43,3 +43,23 @@ for (const [label, vp] of [['iPad たて', { width: 820, height: 1180 }], ['iPho
   await c.close();
 }
 await b.close();
+// はじめての しょうぎ クイズ（こまの うごき・ルール）
+{
+  const b2 = await chromium.launch();
+  const c = await b2.newContext({ viewport: { width: 820, height: 1180 }, hasTouch: true, isMobile: true, reducedMotion: 'reduce' });
+  await c.route(/gstatic\.com\/firebasejs\/.*\/firebase-(app|auth|firestore)\.js/, (r) => { const m = r.request().url().match(/firebase-(app|auth|firestore)\.js/)[1]; r.fulfill({ contentType: 'text/javascript', body: fs.readFileSync(F + '/' + { app: 'app.js', auth: 'auth.js', firestore: 'fs.js' }[m]) }); });
+  const k = await c.newPage(); const errs = []; k.on('pageerror', (e) => errs.push(e.message));
+  await k.clock.setFixedTime(new Date(2026, 11, 27, 18, 0));
+  await k.goto(BASE + 'kids.html');
+  await k.evaluate(() => { localStorage.clear(); localStorage.setItem('fakeDB', JSON.stringify({ familyMembers: {}, kidNotices: {}, kidSettings: { board: { pause: '', eveningFrom: '15:00' } }, familySettings: { children: { child1: 'テ一', child2: 'テ二', child3: 'テ三' } } })); localStorage.setItem('ownerUid', 'tabT'); sessionStorage.setItem('fakeUser', JSON.stringify({ uid: 'tabT', email: 'tabT@example.com', isAnonymous: false })); });
+  await k.reload(); await k.waitForTimeout(700);
+  await k.click('.tabs button[data-tool=practice]'); await k.click('#pracGo'); await k.waitForTimeout(300);
+  await k.click('#tsQuiz');
+  ok(await k.isVisible('.tsq') && (await k.$$eval('.tsquiz .rpch button', (x) => x.length)) === 4, 'しょうぎ クイズ：4つから えらぶ');
+  await k.click('#sqHint'); ok(!(await k.textContent('#sqHint')).includes('ヒントを みる'), 'しょうぎ クイズ：ヒント');
+  for (let i = 0; i < 5; i++) { const a = await k.evaluate(() => { const Z = window.__sqTest(); return Z.qs[Z.i].answer; }); await k.click(`.tsquiz .rpch button[data-i="${a}"]`); ok((await k.textContent('.tsquiz .tsmsg')).includes('せいかい'), `しょうぎ クイズ：${i + 1}もんめ せいかい`); await k.click('#sqNext'); }
+  ok((await k.textContent('.tsquiz')).includes('5もん ちゅう 5もん せいかい'), 'しょうぎ クイズ：けっか');
+  if (SHOTS) await k.screenshot({ path: `${SHOTS}/shogi-quiz.png`, fullPage: true });
+  ok(errs.length === 0, 'しょうぎ クイズ：エラーなし ' + errs.join(' / '));
+  await b2.close();
+}
