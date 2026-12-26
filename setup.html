@@ -416,6 +416,23 @@ service cloud.firestore {
         && request.resource.data.acc is string && request.resource.data.acc.size() <= 24
         && request.resource.data.at == request.time;
     }
+    // ぼうけん（RPG）のセーブ（文書ID＝子ども）
+    match /rpgSaves/{child} {
+      allow read: if family();
+      allow write: if family()
+        && child in ['child1', 'child2', 'child3']
+        && request.resource.data.keys().hasAll(['pos', 'steps', 'shards', 'boost', 'beaten', 'hwDate', 'got', 'round', 'at'])
+        && request.resource.data.keys().hasOnly(['pos', 'steps', 'shards', 'boost', 'beaten', 'hwDate', 'got', 'round', 'at'])
+        && request.resource.data.pos is int && request.resource.data.pos >= 0 && request.resource.data.pos <= 100
+        && request.resource.data.steps is int && request.resource.data.steps >= 0 && request.resource.data.steps <= 30
+        && request.resource.data.shards is int && request.resource.data.shards >= 0 && request.resource.data.shards <= 100000
+        && request.resource.data.boost is int && request.resource.data.boost >= 0 && request.resource.data.boost <= 100000
+        && request.resource.data.beaten is int && request.resource.data.beaten >= 0
+        && request.resource.data.round is int && request.resource.data.round >= 0
+        && request.resource.data.hwDate is string && request.resource.data.hwDate.size() <= 10
+        && request.resource.data.got is list && request.resource.data.got.size() <= 1500
+        && request.resource.data.at == request.time;
+    }
     match /{document=**} {
       allow read, write: if false;
     }

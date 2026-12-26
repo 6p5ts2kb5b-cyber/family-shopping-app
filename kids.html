@@ -114,13 +114,13 @@ button{font:inherit;color:inherit;cursor:pointer}
 .retry{min-height:56px;padding:0 24px;border:0;border-radius:16px;background:var(--green);color:#fff;font-size:20px;font-weight:800;margin-top:10px}
 .small{font-size:15px!important}
 /* でんごん・タイマー・とうひょうの切り替え */
-.tabs{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px;margin:6px 0 8px}
+.tabs{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:6px;margin:6px 0 8px}
 .tabs button{min-height:52px;border:3px solid transparent;border-radius:14px;background:#fff;font-size:clamp(18px,2.4vw,22px);font-weight:900;color:var(--muted);display:flex;align-items:center;justify-content:center;gap:8px}
 .tabs button[aria-selected=true]{border-color:var(--green);background:var(--green-soft);color:var(--green)}
 .tabs svg{flex:none}
-@media (max-width:480px){.tabs svg{display:none}.tabs{grid-template-columns:repeat(4,minmax(0,1fr))}.tabs button{font-size:15px;padding:0 2px;white-space:nowrap;min-height:48px}}
+@media (max-width:480px){.tabs svg{display:none}.tabs{grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}.tabs button{font-size:13px;padding:0 1px;white-space:nowrap;min-height:48px;letter-spacing:-.02em}}
 @media (max-width:1240px){.tabs svg{display:none}}
-@media (min-width:481px) and (max-width:1240px){.tabs button{font-size:clamp(15px,1.9vw,21px);padding:0 2px;white-space:nowrap}}
+@media (min-width:481px) and (max-width:1240px){.tabs button{font-size:clamp(13px,1.65vw,20px);padding:0 1px;white-space:nowrap}}
 /* おでかけ（しおり） */
 .kocover{position:relative;min-height:130px;border-radius:22px;background:var(--obg);background-size:cover;background-position:center;color:#fff;padding:14px 22px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;overflow:hidden}
 .kocover.photo::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(0,0,0,.55),rgba(0,0,0,.1))}
@@ -272,6 +272,43 @@ button.mday .pen{justify-self:end;font-size:14px;font-weight:800;color:var(--gre
 .sjslot b{width:100%;font-size:16px}
 .sjslot button{min-height:44px;min-width:44px;border-radius:12px;border:3px solid #fff;box-shadow:0 0 0 2px var(--line);font:inherit;font-weight:800;background:#fff}
 .sjslot button[aria-pressed=true]{box-shadow:0 0 0 4px var(--kc)}
+.rpst{display:flex;flex-wrap:wrap;gap:6px 14px;background:#FFF6D8;border-radius:14px;padding:8px 14px;font-weight:900;font-size:clamp(15px,2vw,18px);color:#5A4300}
+.rpmap{background:#fff;border-radius:18px;padding:8px;border:3px solid var(--ks)}
+.rpmap h3{margin:2px 6px 6px;font-size:clamp(18px,2.4vw,22px)}
+.rmap{width:100%;height:auto;display:block}
+.risle.cur ellipse{stroke:#FFD54A;stroke-width:4}
+.rpnext{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;align-items:center;background:linear-gradient(135deg,#F3EEFF,#FFF0F4);border-radius:16px;padding:8px 12px}
+.rpnext h3{margin:0;font-size:clamp(18px,2.3vw,22px)}.rpnext p{margin:2px 0 0;font-weight:800;color:var(--muted)}
+.rpnext .mon{width:90px;height:90px}
+.rpgo{background:#B0463A}
+.rpsg{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px}
+.rpsg button{min-height:56px;border-radius:14px;border:3px solid #E6D8F5;background:#fff;font:inherit;font-size:16px;font-weight:900;color:var(--ink);display:flex;align-items:center;gap:6px;padding:0 10px;text-align:left}
+.rpsg button span{font-size:22px}.rpsg button[aria-pressed=true]{border-color:#7B5BD6}
+.rpbattle{display:grid;gap:10px}
+.rpfield{display:grid;grid-template-columns:1fr auto 1fr;align-items:end;gap:6px;background:linear-gradient(180deg,#DFF1FF,#F6F0DA 70%);border-radius:20px;padding:12px}
+.rpfoe,.rpme{display:grid;justify-items:center;gap:4px;text-align:center;font-size:16px}
+.rpfoe .mon{width:clamp(100px,18vw,140px);height:auto}.rpme .mon{width:clamp(86px,15vw,120px);height:auto}
+.rpfoe.hit .mon{animation:shake .4s}.rpme.hit .mon{animation:shake .4s}
+@keyframes shake{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+.rpvs{font-size:22px;font-weight:900;color:#B0463A;align-self:center}
+.rphp{width:100%;max-width:150px;height:14px;border-radius:7px;background:#EEE;overflow:hidden;border:2px solid #fff;box-shadow:0 0 0 1px #CCC}
+.rphp span{display:block;height:100%;background:linear-gradient(90deg,#F2785A,#F2C94A);transition:width .3s}
+.rphearts{font-size:20px;letter-spacing:1px}
+.rpq{background:#fff;border:3px solid #2A2233;border-radius:18px;padding:12px 14px;display:grid;gap:8px;box-shadow:0 4px 0 rgba(0,0,0,.12)}
+.rpq small{font-weight:800;color:var(--muted)}
+.rpq > p{margin:0;font-size:clamp(22px,3.2vw,30px);font-weight:900;line-height:1.4}
+.rpch{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.rpch button{min-height:64px;border-radius:14px;border:3px solid var(--ks);background:#FFFDF6;font:inherit;font-size:clamp(19px,2.6vw,24px);font-weight:900;color:var(--ink);touch-action:manipulation}
+.rpch button:active{transform:translateY(2px)}
+.rphint{min-height:48px;border-radius:12px;border:2px dashed #D9A93A;background:#FFF8E0;font:inherit;font-size:17px;font-weight:800;color:#7A5300;text-align:left;padding:6px 12px}
+.rpfb{font-size:clamp(20px,2.8vw,26px)!important}.rpfb.ok{color:var(--green)}.rpfb.ng{color:#B0463A}
+.rpex{margin:0;font-size:17px;font-weight:800;color:var(--muted)}
+.rpspells{display:flex;flex-wrap:wrap;gap:6px}
+.rpspells button{min-height:52px;border-radius:14px;border:0;background:#5E48B0;color:#fff;font:inherit;font-size:16px;font-weight:900;padding:0 12px;display:flex;align-items:center;gap:6px}
+.rpspells button:disabled{background:#CFC8DC}
+.rpend{margin:0;font-size:clamp(20px,2.8vw,26px)}.rpend.ok{color:var(--green)}.rpend.ng{color:#B0463A}
+.rptoast{position:fixed;left:50%;top:16px;transform:translateX(-50%);background:#2A2233;color:#fff;font-weight:900;padding:10px 16px;border-radius:14px;z-index:70;font-size:17px}
+@media (max-width:480px){.rpch{grid-template-columns:1fr}.rpfield{padding:8px}}
 .pfilt{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
 .pfilt button,.ppage button{min-height:44px;border-radius:12px;border:2px solid var(--line);background:#fff;font:inherit;font-size:16px;font-weight:800;padding:0 12px;color:var(--ink)}
 .pfilt button[aria-pressed=true]{background:var(--kc);border-color:var(--kc);color:#fff}
@@ -414,6 +451,7 @@ button.mday .pen{justify-self:end;font-size:14px;font-weight:800;color:var(--gre
     <button type="button" role="tab" data-tool="shop" aria-selected="false"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h2l2.4 11h10.2L20 8H7"/><circle cx="9.5" cy="19.5" r="1.5"/><circle cx="17" cy="19.5" r="1.5"/></svg>かいもの</button>
     <button type="button" role="tab" data-tool="practice" aria-selected="false"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg>れんしゅう</button>
     <button type="button" role="tab" data-tool="souji" aria-selected="false"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4l6 6M4 20l9-9M9 11l4 4M3 21c2-1 4-3 5-5"/></svg>おそうじ</button>
+    <button type="button" role="tab" data-tool="rpg" aria-selected="false"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 3.5l6 6-9 9-6-6z"/><path d="M4 20l3-3"/></svg>ぼうけん</button>
     <button type="button" role="tab" data-tool="outing" aria-selected="false"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 21V5l7-2 7 2v16"/><path d="M9 21v-5h6v5M9 9h.01M15 9h.01M9 13h.01M15 13h.01"/></svg>おでかけ</button>
     <button type="button" role="tab" data-tool="vote" aria-selected="false"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12l3 3 6-7"/><path d="M14 5h6M14 11h6M4 19h16"/></svg>とうひょう</button>
   </div>
@@ -534,6 +572,15 @@ button.mday .pen{justify-self:end;font-size:14px;font-weight:800;color:var(--gre
     </div>
   </section>
   <div id="pracFx" hidden></div>
+  <!-- ぼうけん：しゅくだい → 1マス → しまで バトル（5もん・ヒントつき） -->
+  <section id="toolRpg" class="tool" hidden aria-label="ぼうけん">
+    <div class="panel prac">
+      <h2 class="mtitle">⚔️ ぼうけん</h2>
+      <div class="pwho" id="rpWho" role="group" aria-label="だれの ぼうけん？"></div>
+      <div id="rpBox"></div>
+      <p class="small" id="rpNote" hidden></p>
+    </div>
+  </section>
   <!-- おそうじ：ポイント → なかまの ようふく → きせかえ → なまえの よこに だす -->
   <section id="toolSouji" class="tool" hidden aria-label="おそうじ">
     <div class="panel prac">
@@ -567,8 +614,10 @@ import {POOP,POOP_RESULTS,OUT_RESULTS,SECOND,SLOT,poopId,poopMap,slotOf} from ".
 import {THEMES,themeOf,splitOutings,countdown,fmtDayKids,sortSteps,stepKids,checkMap,checkId,KID_KEYS,hm} from "./lib/outing.js";
 import {motifSvg} from "./lib/outing-view.js";
 import {CARD,EVOLVE_AT,MONSTERS,TOTAL,TYPES,fusion,PRACTICE_CHILDREN,stampId,stampRecord,byChild,progress,eventFor,streak,fusionId,fusionRecord,fusionState,canFusePair,tradeId,tradeRecord,applyTrades} from "./lib/practice.js";
-import {art,bubbleSvg,trainerSvg,melodyBall,TRAINER_COLORS,defaultTrainer} from "./lib/practice-art.js";
+import {art,bubbleSvg,islandMap,trainerSvg,melodyBall,TRAINER_COLORS,defaultTrainer} from "./lib/practice-art.js";
 import {ITEMS,SLOTS,SLOT_NAME,SEASON_NAME,itemById,dropsUntil,coordTips,seasonOf,comboCount} from "./lib/closet.js";
+import {CHAPTERS,ISLANDS,islandName,islandKind,chapterOf,enemyAt,enemy,ENEMY_TOTAL,BOSSES,MAOU,SPELLS,HEARTS,newBattle,cast,answer as rpAnswer,rightCount,fixSave,homework,winBattle,useShards,SHARDS_PER_EVOLVE} from "./lib/rpg.js";
+import {SUBJECTS,makeSet} from "./lib/quiz.js";
 import {TASKS,logId,logRecord,pointsOf,SOUJI_MONS,soujiMonster,soujiEarned,soujiNext} from "./lib/souji.js";
 import {EVENTS,eventsOn,nextEvent,eventProgress,earnedEvents,eventMonster,rangeOf,md} from "./lib/events.js";
 import {firebaseConfig} from "./firebase-config.js?v=20261011-fix2";
@@ -825,7 +874,7 @@ function drawPractice(){
   $('pracNote').hidden=!prac.err;
   $('pracNote').textContent=prac.err==='permission-denied'?'おうちの ひとへ：れんしゅう スタンプを つかうには、Firebaseの ルールの こうしんが ひつようです（設定ページの手順で1回だけ）。':'スタンプを よみこめませんでした。';
   if(prac.err||!prac.loaded){$('pracBox').replaceChildren();return}
-  const c=prac.who,today=toYmd(now()),dates=byChild(prac.stamps)[c],pr=progress(c,dates.length);
+  const c=prac.who,today=toYmd(now()),dates=byChild(prac.stamps)[c],pr=progress(c,dates.length+boostOf(c));
   const box=el('div',{className:'pbox'});box.dataset.child=c;
   // カードが かんせいした あとの あたらしい なかまは、まず つかまえる（この タブレットで 1かい）
   const k=pr.card-1;
@@ -854,7 +903,7 @@ function drawPractice(){
   for(let i=0;i<CARD;i++){const on=i<pr.inCard;const sd=on?dates[k*CARD+i]:'',se=sd?eventsOn(sd)[0]:null;const s=el('div',{className:'st'+(on?' on':'')+(EVOLVE_AT.includes(i+1)&&i+1<CARD?' ev':'')+(i===CARD-1?' goal':'')+(on&&i===pr.inCard-1&&prac.last===c?' new':''),textContent:on?(se?se.emoji:'♪'):String(i+1)});card.append(s)}
   box.append(card);prac.last='';
   // がったい しんか（カード 1まいで けん 1まい）
-  const allDex=applyTrades(Object.fromEntries(PRACTICE_CHILDREN.map(x=>[x,progress(x,byChild(prac.stamps)[x].length).dex.map(m=>m.id)])),prac.trades);
+  const allDex=applyTrades(Object.fromEntries(PRACTICE_CHILDREN.map(x=>[x,progress(x,byChild(prac.stamps)[x].length+boostOf(x)).dex.map(m=>m.id)])),prac.trades);
   const dexIds=allDex[c],fs=fusionState(c,dexIds,prac.fusions);
   box.append(tradePanel(c,allDex));
   box.append(fusePanel(c,pr,dexIds,fs));
@@ -893,7 +942,7 @@ function drawPractice(){
 }
 function trainerOf(c){const t=prac.trainer[c];return t&&typeof t==='object'?{...defaultTrainer(c),...t}:defaultTrainer(c)}
 function trainerCard(c,dates){
-  const allDex=applyTrades(Object.fromEntries(PRACTICE_CHILDREN.map(x=>[x,progress(x,byChild(prac.stamps)[x].length).dex.map(m=>m.id)])),prac.trades);
+  const allDex=applyTrades(Object.fromEntries(PRACTICE_CHILDREN.map(x=>[x,progress(x,byChild(prac.stamps)[x].length+boostOf(x)).dex.map(m=>m.id)])),prac.trades);
   const w=el('div',{className:'ptc'});const pic=el('div',{className:'ptcpic'});pic.innerHTML=trainerSvg(trainerOf(c),70);
   const ev=earnedEvents(dates).length,fu=fusionState(c,allDex[c],prac.fusions).list.length;
   const t=el('div',{},el('h3',{textContent:`トレーナー ${pracName(c)}`}),el('p',{textContent:`スタンプ ${dates.length}こ・ずかん ${new Set(allDex[c]).size}ひき・イベント ${ev}・がったい ${fu}`}));
@@ -1012,7 +1061,7 @@ function showFx(title,svg,text,flash,then){
   setTimeout(()=>burstAt(inner,{count:34,spread:200}),flash?900:100);
 }
 function addStamp(c,date){
-  const before=byChild(prac.stamps)[c].length;
+  const before=byChild(prac.stamps)[c].length+boostOf(c);
   if(byChild(prac.stamps)[c].includes(date))return;
   const rec=stampRecord(date,c,c);prac.stamps=[...prac.stamps,rec];prac.last=c;
   const after=before+1,ev=eventFor(before,after),p0=progress(c,before),p1=progress(c,after);
@@ -1028,14 +1077,112 @@ function removeStamp(c,date){
   deleteDoc(doc(db,'practiceStamps',stampId(date,c))).catch(e=>{console.warn('practice',e?.code);prac.stamps=[...prac.stamps,...prev];drawPractice();setConn('err','スタンプを けせませんでした')});
 }
 addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('pracFx').hidden)$('pracFxOk')?.click()});
+// ---------- ぼうけん（rpgSaves/子ども） ----------
+const rp={saves:{},loaded:false,err:'',battle:null,subj:{},pick:false,fb:null,hint:false,dexPage:0,showDex:false};
+const boostOf=c=>fixSave(rp.saves[c]).boost;
+const saveRpg=(c,o)=>{const v=fixSave(o);rp.saves={...rp.saves,[c]:v};setDoc(doc(db,'rpgSaves',c),{...v,at:serverTimestamp()}).catch(e=>{console.warn('rpg',e?.code);setConn('err','ぼうけんを おくれませんでした')})};
+function rngNow(){let a=(Date.now()^Math.floor(Math.random()*1e9))>>>0;return()=>{a=(a+0x6D2B79F5)>>>0;let t=a;t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return((t^(t>>>14))>>>0)/4294967296}}
+function drawRpg(){
+  $('rpWho').replaceChildren(...PRACTICE_CHILDREN.map(c=>{const b=el('button',{type:'button',textContent:pracName(c)});b.dataset.child=c;b.setAttribute('aria-pressed',c===prac.who);b.disabled=!!rp.battle;b.addEventListener('click',()=>{prac.who=c;rp.pick=false;savePrac();drawRpg()});return b}));
+  $('rpNote').hidden=!rp.err;$('rpNote').textContent=rp.err==='permission-denied'?'おうちの ひとへ：ぼうけんを つかうには、Firebaseの ルールの こうしんが ひつようです（設定ページの手順で1回だけ）。':'よみこめませんでした。';
+  if(rp.err){$('rpBox').replaceChildren();return}
+  const c=prac.who,box=el('div',{className:'pbox'});box.dataset.child=c;
+  if(rp.battle){box.append(battleView(c));$('rpBox').replaceChildren(box);return}
+  const S=fixSave(rp.saves[c]),today=toYmd(now()),i=Math.min(S.pos,ISLANDS-1),ch=chapterOf(i),k0=Math.floor(i/10)*10;
+  const st=el('div',{className:'rpst'},
+    el('span',{textContent:`📍 しま ${S.pos+1}／${ISLANDS}${S.round?`（${S.round+1}しゅうめ）`:''}`}),
+    el('span',{textContent:`👣 すすめる ×${S.steps}`}),el('span',{textContent:`💎 しんかの かけら ×${S.shards}`}),el('span',{textContent:`⚔️ たおした ${S.beaten}`}));
+  box.append(st);
+  const hw=el('button',{type:'button',className:'pgo',textContent:S.hwDate===today?'✅ きょうの しゅくだい できた！':'📚 しゅくだい できた！（1マス すすめる）'});hw.id='rpHw';hw.disabled=S.hwDate===today;
+  hw.addEventListener('click',()=>{saveRpg(c,homework(S,today));drawRpg();const b=$('rpHw');if(b)burstAt(b,{count:22,spread:130})});box.append(hw);
+  const mapBox=el('div',{className:'rpmap'},el('h3',{textContent:`${ch.emoji} ${ch.name}`}));
+  mapBox.insertAdjacentHTML('beforeend',islandMap(ch,i-k0,i-k0,{emojiOf:k=>islandKind(k0+k)==='maou'?'🏰':islandKind(k0+k)==='boss'?'👑':ch.emoji,nameOf:k=>islandName(k0+k),trainer:trainerSvg(trainerOf(c),52)}));
+  box.append(mapBox);
+  const foe=enemyAt(i,S.round),kind=islandKind(i);
+  const next=el('div',{className:'rpnext'});const fp=el('div',{});fp.innerHTML=art(foe,2,{size:90});
+  next.append(fp,el('div',{},el('h3',{textContent:`${islandName(i)}${kind==='maou'?'（さいごの たたかい！）':kind==='boss'?'（ボス）':''}`}),el('p',{textContent:`${foe.names[0]}が まっている！ HP ${({normal:4,boss:5,maou:6})[kind]}`})));
+  box.append(next);
+  const go=el('button',{type:'button',className:'pgo rpgo',textContent:S.steps>0?'⚔️ たたかう！（かつと つぎの しまへ）':'⚔️ くんれん バトル（しゅくだいを すると すすめる）'});go.id='rpGo';
+  go.addEventListener('click',()=>{rp.pick=true;drawRpg()});box.append(go);
+  if(rp.pick){const pk=el('div',{className:'pfuse rpsubj'},el('h3',{textContent:'どの もんだいで たたかう？'}));
+    const g=el('div',{className:'rpsg'});
+    for(const sb of SUBJECTS){const b=el('button',{type:'button'});b.dataset.subj=sb.id;b.setAttribute('aria-pressed',rp.subj[c]===sb.id);b.append(el('span',{textContent:sb.emoji}),sb.name);b.addEventListener('click',()=>startBattle(c,sb.id));g.append(b)}
+    pk.append(g,el('p',{className:'small',textContent:'じかんは なし。5もん。ぜんぶの もんだいに 💡ヒントが あるよ。'}));
+    const cx=el('button',{type:'button',className:'ptcedit',textContent:'やめる'});cx.addEventListener('click',()=>{rp.pick=false;drawRpg()});pk.append(cx);box.append(pk)}
+  // しんかの かけら
+  const sh=el('div',{className:'pfuse'},el('h3',{textContent:`💎 しんかの かけら ×${S.shards}`}),el('p',{className:'small',textContent:`${SHARDS_PER_EVOLVE}こで、れんしゅうの なかまに スタンプ 1こぶんの ちから！ しんかが ちかづくよ。`}));
+  const ub=el('button',{type:'button',className:'pgo',textContent:`💎×${SHARDS_PER_EVOLVE} を つかう`});ub.id='rpShard';ub.disabled=S.shards<SHARDS_PER_EVOLVE;
+  ub.addEventListener('click',()=>{const before=byChild(prac.stamps)[c].length+S.boost,p0=progress(c,before),p1=progress(c,before+1);saveRpg(c,useShards(S));drawRpg();
+    const ev=eventFor(before,before+1);showFx(ev==='evolve'?'しんかの かけらで しんか！':ev==='complete'?'カード かんせい！':'なかまが パワーアップ！',art(p1.mon,p1.stage),ev==='evolve'?`${p0.name}は ${p1.name}に しんか した！`:ev==='complete'?`${p0.mon.names[2]}が ずかんに はいったよ！`:`${p0.name}に スタンプ 1こぶんの ちから！`,ev==='evolve')});
+  sh.append(ub);box.append(sh);
+  // てきの ずかん
+  const dx=el('div',{className:'pdex'},el('h3',{textContent:`👾 たおした てき ${S.got.length}／${ENEMY_TOTAL+BOSSES.length+1}`}));
+  const tg=el('button',{type:'button',className:'ptcedit',textContent:rp.showDex?'とじる':'みる'});tg.id='rpDex';tg.addEventListener('click',()=>{rp.showDex=!rp.showDex;drawRpg()});dx.append(tg);
+  if(rp.showDex){const list=S.got.slice().reverse(),PER=24,pages=Math.max(1,Math.ceil(list.length/PER));rp.dexPage=Math.min(rp.dexPage,pages-1);
+    const g=el('div',{className:'pdexg'});
+    for(const key of list.slice(rp.dexPage*PER,rp.dexPage*PER+PER)){const m=key==='maou'?MAOU:key.startsWith('boss')?BOSSES[+key.slice(4)]:enemy(+key.slice(1));const d=el('div',{});d.innerHTML=art(m,2,{size:72});d.append(m.names[0],el('small',{textContent:m.boss?'ボス':m.note}));g.append(d)}
+    if(!list.length)g.append(el('p',{className:'small',textContent:'まだ いないよ。たたかって ゲットしよう！'}));
+    dx.append(g);
+    if(pages>1){const nav=el('div',{className:'ppage'});const pv=el('button',{type:'button',textContent:'‹ まえ'});pv.disabled=rp.dexPage===0;pv.addEventListener('click',()=>{rp.dexPage--;drawRpg()});const nx=el('button',{type:'button',textContent:'つぎ ›'});nx.disabled=rp.dexPage>=pages-1;nx.addEventListener('click',()=>{rp.dexPage++;drawRpg()});nav.append(pv,el('span',{textContent:`${rp.dexPage+1}／${pages}`}),nx);dx.append(nav)}}
+  box.append(dx);
+  $('rpBox').replaceChildren(box);
+}
+// テスト用（偽の Firebase の ときだけ）
+if(localStorage.getItem('fakeDB'))window.__rpTest=()=>rp.battle;
+function startBattle(c,subj){
+  const S=fixSave(rp.saves[c]),i=Math.min(S.pos,ISLANDS-1);rp.subj[c]=subj;rp.pick=false;rp.fb=null;rp.hint=false;
+  rp.battle={...newBattle(i,S.round,makeSet(subj,rngNow(),5)),c,subj,foe:enemyAt(i,S.round),advance:S.steps>0};
+  drawRpg();$('rpBox').scrollIntoView?.({block:'start'});
+}
+function battleView(c){
+  const B=rp.battle,foe=B.foe,{mm,clothes}=lookOf(c);
+  const w=el('div',{className:'rpbattle'});
+  const field=el('div',{className:'rpfield'});
+  const fe=el('div',{className:'rpfoe'+(rp.fb&&rp.fb.right?' hit':'')});fe.innerHTML=art(foe,2,{size:130});
+  fe.append(el('b',{textContent:foe.names[0]}),hpBar(B.hp,B.maxHp,'てきの HP'));
+  const me=el('div',{className:'rpme'+(rp.fb&&!rp.fb.right&&!rp.fb.guarded?' hit':'')});me.innerHTML=art(mm.m,mm.st,{size:110,clothes});
+  me.append(el('b',{textContent:mm.label}),el('span',{className:'rphearts',ariaLabel:`ハート ${B.hearts}`,textContent:'❤️'.repeat(Math.max(0,B.hearts))+'🤍'.repeat(Math.max(0,HEARTS-B.hearts))}));
+  field.append(me,el('span',{className:'rpvs',textContent:'VS'}),fe);w.append(field);
+  if(B.done){w.append(...endView(c,B));return w}
+  const Q=B.questions[B.q];
+  const qb=el('div',{className:'rpq'},el('small',{textContent:`もんだい ${B.q+1}／${B.questions.length}　${SUBJECTS.find(x=>x.id===B.subj)?.name||''}`}),el('p',{textContent:Q.q}));
+  if(rp.fb){const f=rp.fb;qb.append(el('p',{className:'rpfb '+(f.right?'ok':'ng'),textContent:f.right?`⭕ せいかい！ ${f.dmg}ダメージ！`:`❌ ざんねん… こたえは「${f.ans}」${f.guarded?'（まもりの ベールで まもった！）':''}`}),el('p',{className:'rpex',textContent:f.explain}));
+    const nx=el('button',{type:'button',className:'pgo',textContent:'つぎへ ▶'});nx.id='rpNext';nx.addEventListener('click',()=>{rp.fb=null;rp.hint=false;drawRpg()});qb.append(nx);w.append(qb);return w}
+  const ch=el('div',{className:'rpch'});
+  Q.choices.forEach((t,ix)=>{const b=el('button',{type:'button',textContent:t});b.dataset.i=ix;b.addEventListener('click',()=>{
+    const before=rp.battle;const after=rpAnswer(before,ix);const right=ix===Q.answer;
+    rp.fb={right,ans:Q.choices[Q.answer],explain:Q.explain,dmg:before.power?2:1,guarded:!right&&before.guard};rp.battle=after;drawRpg();
+    const tgt=$('rpBox').querySelector(right?'.rpfoe':'.rpme');if(tgt&&right)burstAt(tgt,{count:16,spread:90})});ch.append(b)});
+  qb.append(ch);
+  const hb=el('button',{type:'button',className:'rphint',textContent:rp.hint?`💡 ${Q.hint}`:'💡 ヒントを みる'});hb.id='rpHint';hb.addEventListener('click',()=>{rp.hint=true;drawRpg()});qb.append(hb);
+  const sp=el('div',{className:'rpspells'});
+  for(const x of SPELLS){const b=el('button',{type:'button',title:x.desc});b.dataset.spell=x.id;b.disabled=B.used.includes(x.id);b.append(el('span',{textContent:x.emoji}),x.name);b.addEventListener('click',()=>{rp.battle=cast(rp.battle,x.id);drawRpg();showToastLite(`${x.emoji} ${x.name}！ ${x.desc}`)});sp.append(b)}
+  w.append(qb,el('p',{className:'small',textContent:'まほう（1バトルに 1かいずつ）'}),sp);
+  const run=el('button',{type:'button',className:'ptcedit',textContent:'にげる'});run.id='rpRun';run.addEventListener('click',()=>{rp.battle=null;drawRpg()});w.append(run);
+  return w;
+}
+function hpBar(hp,max,label){const o=el('div',{className:'rphp',role:'meter',ariaLabel:label,ariaValueNow:hp,ariaValueMax:max});o.append(el('span',{style:`width:${Math.round(hp/max*100)}%`}));return o}
+function showToastLite(t){const n=el('div',{className:'rptoast',textContent:t});document.body.append(n);setTimeout(()=>n.remove(),1600)}
+function endView(c,B){
+  const out=[],win=B.done==='win';
+  out.push(el('h3',{className:'rpend '+(win?'ok':'ng'),textContent:win?`🎉 ${B.foe.names[0]}を たおした！ （${rightCount(B)}もん せいかい）`:`もう すこし！ ${rightCount(B)}もん せいかい。また ちょうせん しよう！`}));
+  if(win&&!B.saved){B.saved=true;const S=fixSave(rp.saves[c]);const n=winBattle(S,B.i,B.foe.key||B.foe.id);saveRpg(c,n);
+    const got=n.shards-S.shards;B.endMsg=(`${B.foe.names[0]}が ずかんに はいった！${got?` 💎しんかの かけら ×${got} ゲット！`:'（くんれん なので かけらは なし）'}${n.pos!==S.pos?` つぎの しまへ すすんだ！`:''}${B.foe.maou?' まおうを たおして しまに ひかりが もどった！ つぎの ぼうけんが はじまるよ。':''}`);
+    setTimeout(()=>{const t=$('rpBox').querySelector('.rpend');if(t)burstAt(t,{count:40,spread:200})},50)}
+  if(B.endMsg)out.push(el('p',{className:'rpex',textContent:B.endMsg}));
+  const again=el('button',{type:'button',className:'pgo',textContent:win?'ちずに もどる':'もういちど ちょうせん'});again.id='rpEnd';
+  again.addEventListener('click',()=>{const sb=B.subj;rp.battle=null;rp.fb=null;if(win)drawRpg();else startBattle(c,sb)});out.push(again);
+  if(!win){const back=el('button',{type:'button',className:'ptcedit',textContent:'ちずに もどる'});back.addEventListener('click',()=>{rp.battle=null;drawRpg()});out.push(back)}
+  return out;
+}
 // ---------- おそうじ ＆ きせかえ（cleaningLogs・practiceCloset・practiceLooks） ----------
 const sj={logs:[],closet:[],looks:{},loaded:{},err:'',view:'clean',shopG:{},slot:'all',page:0,edit:null,newOnly:false};
 const redrawSj=()=>{if(tools.tab==='souji')drawSouji();try{render()}catch(e){console.warn('render',e)}};
 const ownedOf=c=>sj.closet.filter(x=>x.child===c).map(x=>x.item);
 // なかまの あつまり（ずかん・いまの なかま・イベント・おそうじ・がったい）→ きせかえ できる なかま
 function myMons(c){
-  const n=byChild(prac.stamps)[c].length,pr=progress(c,n);
-  const allDex=applyTrades(Object.fromEntries(PRACTICE_CHILDREN.map(x=>[x,progress(x,byChild(prac.stamps)[x].length).dex.map(m=>m.id)])),prac.trades);
+  const n=byChild(prac.stamps)[c].length+boostOf(c),pr=progress(c,n);
+  const allDex=applyTrades(Object.fromEntries(PRACTICE_CHILDREN.map(x=>[x,progress(x,byChild(prac.stamps)[x].length+boostOf(x)).dex.map(m=>m.id)])),prac.trades);
   const out=[{key:'cur',m:pr.mon,st:pr.stage,label:pr.name}];
   for(const id of [...new Set(allDex[c])])out.push({key:'m'+id,m:MONSTERS[id],st:2,label:MONSTERS[id].names[2]});
   for(const x of earnedEvents(byChild(prac.stamps)[c]))out.push({key:'e:'+x.ev.id,m:eventMonster(x.ev),st:2,label:x.ev.mon.name});
@@ -1180,6 +1327,7 @@ function startBoard(){
   subDinner();
   state.subs.push(onSnapshot(collection(db,'shoppingItems'),snap=>{shop.items=snap.docs.map(d=>({id:d.id,...d.data()}));shop.err='';if(tools.tab==='shop')drawShop()},e=>{console.warn('shop',e?.code);shop.err=e?.code||'error';if(tools.tab==='shop')drawShop()}));
   const sjSub=(col,f)=>state.subs.push(onSnapshot(collection(db,col),snap=>{f(snap);sj.loaded[col]=true;sj.err='';redrawSj()},e=>{console.warn(col,e?.code);sj.err=e?.code||'error';sj.loaded[col]=true;redrawSj()}));
+  state.subs.push(onSnapshot(collection(db,'rpgSaves'),snap=>{rp.saves=Object.fromEntries(snap.docs.map(d=>[d.id,d.data()]));rp.err='';rp.loaded=true;if(tools.tab==='rpg'&&!rp.battle)drawRpg();if(tools.tab==='practice')drawPractice()},e=>{console.warn('rpg',e?.code);rp.err=e?.code||'error';rp.loaded=true;if(tools.tab==='rpg')drawRpg()}));
   sjSub('cleaningLogs',snap=>{sj.logs=snap.docs.map(d=>d.data())});
   sjSub('practiceCloset',snap=>{sj.closet=snap.docs.map(d=>d.data())});
   sjSub('practiceLooks',snap=>{sj.looks=Object.fromEntries(snap.docs.map(d=>[d.id,d.data()]))});
@@ -1289,7 +1437,8 @@ function freshDay(){const t=todayYmd();if(tools.doneDate!==t){tools.doneDate=t;t
 for(const b of document.querySelectorAll('.tabs button'))b.addEventListener('click',()=>{tools.tab=b.dataset.tool;renderTools()});
 function renderTools(){
   for(const b of document.querySelectorAll('.tabs button'))b.setAttribute('aria-selected',b.dataset.tool===tools.tab);
-  $('toolNotes').hidden=tools.tab!=='notes';$('toolTimer').hidden=tools.tab!=='timer';$('toolVote').hidden=tools.tab!=='vote';$('toolMenu').hidden=tools.tab!=='menu';$('toolShop').hidden=tools.tab!=='shop';$('toolOuting').hidden=tools.tab!=='outing';$('toolPractice').hidden=tools.tab!=='practice';$('toolSouji').hidden=tools.tab!=='souji';
+  $('toolNotes').hidden=tools.tab!=='notes';$('toolTimer').hidden=tools.tab!=='timer';$('toolVote').hidden=tools.tab!=='vote';$('toolMenu').hidden=tools.tab!=='menu';$('toolShop').hidden=tools.tab!=='shop';$('toolOuting').hidden=tools.tab!=='outing';$('toolPractice').hidden=tools.tab!=='practice';$('toolSouji').hidden=tools.tab!=='souji';$('toolRpg').hidden=tools.tab!=='rpg';
+  if(tools.tab==='rpg')drawRpg();
   if(tools.tab==='souji')drawSouji();
   if(tools.tab==='practice')drawPractice();
   if(tools.tab==='outing')drawOuting();

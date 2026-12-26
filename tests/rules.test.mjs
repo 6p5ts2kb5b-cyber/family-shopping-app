@@ -561,3 +561,15 @@ test('おそうじ・ようふく・きせかえ：家族は できる・ほか�
     await assertFails(setDoc(doc(x, 'cleaningLogs/2026-12-27__child1__toys'), { date: '2026-12-27', child: 'child1', task: 'toys', at: serverTimestamp() }));
   }
 });
+
+// ==================== ぼうけん ====================
+test('ぼうけん：家族は セーブ できる・ほかは だめ・形が おかしいのは だめ', async () => {
+  const sv = { pos: 3, steps: 1, shards: 2, boost: 0, beaten: 3, hwDate: '2026-12-27', got: ['x5', 'boss0'], round: 0, at: serverTimestamp() };
+  await assertSucceeds(setDoc(doc(owner(), 'rpgSaves/child1'), sv));
+  await assertSucceeds(getDoc(doc(wife(), 'rpgSaves/child1')));
+  await assertFails(setDoc(doc(owner(), 'rpgSaves/child1'), { ...sv, pos: 101 }));
+  await assertFails(setDoc(doc(owner(), 'rpgSaves/child1'), { ...sv, steps: 31 }));
+  await assertFails(setDoc(doc(owner(), 'rpgSaves/child1'), { ...sv, x: 1 }));
+  await assertFails(setDoc(doc(owner(), 'rpgSaves/child9'), sv));
+  for (const x of [stranger(), anon(), wife(false)]) { await assertFails(getDoc(doc(x, 'rpgSaves/child1'))); await assertFails(setDoc(doc(x, 'rpgSaves/child2'), sv)); }
+});

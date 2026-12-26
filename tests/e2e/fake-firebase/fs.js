@@ -44,6 +44,7 @@ function allowed(appName,kind,col,id){
     case 'cleaningLogs':return fam;
     case 'practiceCloset':return fam;
     case 'practiceLooks':return fam;
+    case 'rpgSaves':return fam;
     case 'kidSettings':return id==='board'&&(R?fam||dev:fam);
     case 'familySettings':return R?(id==='children'&&(fam||dev))||(id==='parents'&&fam):fam&&(id==='children'||id==='parents');
     case 'kidDevices':return R?fam||self:own;
