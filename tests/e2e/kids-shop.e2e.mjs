@@ -30,7 +30,7 @@ for (const [label, vp] of [['iPad よこ', { width: 1180, height: 820 }], ['iPad
   await k.evaluate((d) => { localStorage.clear(); localStorage.setItem('fakeDB', JSON.stringify(d)); localStorage.setItem('ownerUid', 'tabT'); sessionStorage.setItem('fakeUser', JSON.stringify({ uid: 'tabT', email: 'tabT@example.com', isAnonymous: false })); }, seed());
   await k.reload(); await k.waitForSelector('#board .kid', { timeout: 10000 }); await k.waitForTimeout(500);
   const tabs = await k.$$eval('.tabs button', (x) => x.map((e) => e.textContent.trim()));
-  ok(tabs.join() === 'でんごん,タイマー,ごはん,かいもの,おでかけ,とうひょう', `${label}：「かいもの」のタブ`);
+  ok(tabs.join() === 'でんごん,タイマー,ごはん,かいもの,れんしゅう,おでかけ,とうひょう', `${label}：「かいもの」のタブ`);
   const tl = await k.evaluate(() => ({ fit: [...document.querySelectorAll('.tabs button')].every((x) => x.scrollWidth <= x.clientWidth + 1), h: Math.min(...[...document.querySelectorAll('.tabs button')].map((x) => x.getBoundingClientRect().height)) }));
   ok(tl.fit && tl.h >= 48, `${label}：タブの もじが はみ出さない（${Math.round(tl.h)}px）`);
   await k.click('.tabs button[data-tool=shop]');

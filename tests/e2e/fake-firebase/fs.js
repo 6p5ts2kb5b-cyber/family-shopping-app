@@ -28,6 +28,7 @@ function allowed(appName,kind,col,id){
   // fakeNoOutingRules＝しおりのルールがまだ無い状態
   if(localStorage.getItem('fakeNoOutingRules')&&col.startsWith('outing'))return false;
   if(localStorage.getItem('fakeNoPoopRules')&&col==='poopLogs')return false;
+  if(localStorage.getItem('fakeNoPracticeRules')&&col==='practiceStamps')return false;
   switch(col){
     case 'shoppingItems':case 'shoppingFavorites':case 'familySchedules':return fam;
     case 'familyMembers':return R?fam:own;
@@ -37,6 +38,7 @@ function allowed(appName,kind,col,id){
     case 'dinnerDishes':return fam;
     case 'outings':case 'outingChecks':case 'outingPhotos':return fam;
     case 'poopLogs':return fam;
+    case 'practiceStamps':return fam;
     case 'kidSettings':return id==='board'&&(R?fam||dev:fam);
     case 'familySettings':return R?(id==='children'&&(fam||dev))||(id==='parents'&&fam):fam&&(id==='children'||id==='parents');
     case 'kidDevices':return R?fam||self:own;

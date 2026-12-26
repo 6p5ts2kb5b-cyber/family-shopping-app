@@ -42,6 +42,9 @@ const W = (v) => A.click(`#quickWho button[data-v=${v}]`);
 await A.click('.tabs button[data-tab=schedule]');
 ok((await A.textContent('#whoLabel')).includes('何人でも'), '「誰の予定」に「何人でも選べます」');
 await A.fill('#quickText', `${MD} テスト大会 7:00〜15:00`);
+// 年末に走ると「5日後」が年をまたぐ（1/4 など）。アプリは「過ぎています」と聞くので「来年にする」を選ぶ
+await A.waitForTimeout(200);
+if (await A.isVisible('#quickAsk')) { const nb = A.locator('#quickAsk button', { hasText: '来年にする' }); if (await nb.count()) await nb.click(); }
 await W('child1'); await W('child2');
 ok(await pressed() === 'child1,child2', '2人 選べる（子ども1・子ども2）');
 ok((await A.textContent('#quickWarn')).includes('2人の予定として保存'), '「2人の予定として保存します」と出る');
