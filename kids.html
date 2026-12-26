@@ -114,12 +114,13 @@ button{font:inherit;color:inherit;cursor:pointer}
 .retry{min-height:56px;padding:0 24px;border:0;border-radius:16px;background:var(--green);color:#fff;font-size:20px;font-weight:800;margin-top:10px}
 .small{font-size:15px!important}
 /* でんごん・タイマー・とうひょうの切り替え */
-.tabs{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin:6px 0 8px}
+.tabs{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin:6px 0 8px}
 .tabs button{min-height:52px;border:3px solid transparent;border-radius:14px;background:#fff;font-size:clamp(18px,2.4vw,22px);font-weight:900;color:var(--muted);display:flex;align-items:center;justify-content:center;gap:8px}
 .tabs button[aria-selected=true]{border-color:var(--green);background:var(--green-soft);color:var(--green)}
 .tabs svg{flex:none}
-@media (max-width:480px){.tabs svg{display:none}.tabs{grid-template-columns:repeat(3,minmax(0,1fr))}.tabs button{font-size:16px;padding:0 2px;white-space:nowrap;min-height:48px}}
-@media (max-width:900px){.tabs svg{display:none}}
+@media (max-width:480px){.tabs svg{display:none}.tabs{grid-template-columns:repeat(4,minmax(0,1fr))}.tabs button{font-size:15px;padding:0 2px;white-space:nowrap;min-height:48px}}
+@media (max-width:1240px){.tabs svg{display:none}}
+@media (min-width:481px) and (max-width:1240px){.tabs button{font-size:clamp(15px,1.9vw,21px);padding:0 2px;white-space:nowrap}}
 /* おでかけ（しおり） */
 .kocover{position:relative;min-height:130px;border-radius:22px;background:var(--obg);background-size:cover;background-position:center;color:#fff;padding:14px 22px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;overflow:hidden}
 .kocover.photo::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(0,0,0,.55),rgba(0,0,0,.1))}
@@ -209,6 +210,52 @@ button.mday .pen{justify-self:end;font-size:14px;font-weight:800;color:var(--gre
 .slist li .wait{margin-left:auto;font-size:12px;font-weight:800;color:#7A5300;background:#FFF4D6;border-radius:8px;padding:2px 6px;white-space:nowrap}
 .slist li.new{border-color:#2E8B57;background:#E8F5EC}
 .slist .none{grid-column:1/-1;color:var(--muted);font-weight:700;border-style:dashed}
+/* れんしゅう スタンプ（ヤマハ）：オリジナルの なかまが しんか・ずかん */
+.prac{display:grid;gap:12px}
+.pwho{display:flex;flex-wrap:wrap;gap:8px}
+.pwho button{flex:1 1 120px;min-height:56px;border-radius:16px;border:3px solid var(--ks);background:#fff;color:var(--kc);font:inherit;font-size:clamp(18px,2.3vw,22px);font-weight:900;touch-action:manipulation}
+.pwho button[aria-pressed=true]{background:var(--kc);border-color:var(--kc);color:#fff}
+.pwho [data-child=child1],.pbox[data-child=child1]{--kc:var(--c1);--ks:var(--c1s)}.pwho [data-child=child2],.pbox[data-child=child2]{--kc:var(--c2);--ks:var(--c2s)}.pwho [data-child=child3],.pbox[data-child=child3]{--kc:var(--c3);--ks:var(--c3s)}
+.pbox{display:grid;gap:12px}
+.pmon{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:center;background:linear-gradient(180deg,#FFFDF6,var(--ks));border-radius:20px;padding:12px;border:3px solid var(--ks)}
+.pmon .mon{width:clamp(120px,22vw,170px);height:auto}
+.pmon h3{margin:0;font-size:clamp(24px,3.4vw,32px);color:var(--kc);line-height:1.2}
+.pmon p{margin:4px 0 0;font-size:clamp(16px,2vw,19px);font-weight:800;color:var(--muted)}
+.pmon .pnext{color:#7A5300;background:#FFF1C9;display:inline-block;border-radius:10px;padding:2px 10px;margin-top:6px}
+.pgo{min-height:76px;border-radius:22px;border:0;background:var(--kc);color:#fff;font:inherit;font-size:clamp(22px,3vw,28px);font-weight:900;box-shadow:0 5px 0 rgba(0,0,0,.18);touch-action:manipulation}
+.pgo:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(0,0,0,.18)}
+.pdone{margin:0;text-align:center;font-size:clamp(20px,2.6vw,24px);font-weight:900;color:var(--green);background:var(--green-soft);border-radius:16px;padding:12px}
+.psub{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.psub button{min-height:48px;border-radius:12px;border:2px solid var(--line);background:#fff;font:inherit;font-size:16px;font-weight:800;color:var(--muted);padding:0 14px}
+.pcard{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;background:#fff;border-radius:18px;padding:12px;border:3px dashed var(--ks)}
+.pcard .st{width:100%;max-width:84px;justify-self:center;aspect-ratio:1;border-radius:50%;border:3px dashed #E2D9C2;display:grid;place-items:center;font-size:clamp(18px,3vw,28px);font-weight:900;color:#D2C7AA;position:relative}
+.pcard .st.on{border:0;background:var(--kc);color:#fff;box-shadow:inset 0 -4px 0 rgba(0,0,0,.15)}
+.pcard .st.ev::after{content:"しんか";position:absolute;bottom:-4px;font-size:11px;color:#7A5300;background:#FFF1C9;border-radius:6px;padding:0 4px}
+.pcard .st.goal::after{content:"ずかん";position:absolute;bottom:-4px;font-size:11px;color:#7A5300;background:#FFF1C9;border-radius:6px;padding:0 4px}
+.pcard .st.new{animation:stampIn .5s cubic-bezier(.2,1.6,.4,1)}
+@keyframes stampIn{0%{transform:scale(2.2) rotate(-20deg);opacity:0}100%{transform:none;opacity:1}}
+.pdex h3{margin:0 0 6px;font-size:clamp(18px,2.3vw,22px)}
+.pdexg{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px}
+.pdexg div{background:#fff;border-radius:14px;border:2px solid #EFE6D2;padding:6px;text-align:center;font-size:15px;font-weight:800}
+.pdexg .mon{width:84px;height:84px;display:block;margin:0 auto}
+.pdexg small{display:block;color:var(--muted);font-size:12px}
+.pwild{display:grid;justify-items:center;gap:8px;text-align:center;background:radial-gradient(circle at 50% 40%,#FFFFFF,#E7F4FF);border-radius:20px;padding:14px;border:3px solid #CFE8FA}
+.pwild h3{margin:0;font-size:clamp(22px,3vw,28px);color:#2F5F9E}
+.pwild .stage{position:relative;width:170px;height:170px;display:grid;place-items:center}
+.pwild .stage .mon{width:150px;height:150px;animation:hop 1.2s ease-in-out infinite}
+.pwild .stage .bub{position:absolute;inset:0;display:none}
+.pwild.catching .stage .bub{display:block;animation:wob .5s ease-in-out 3}
+.pwild.catching .stage .mon{animation:none;transform:scale(.62)}
+@keyframes hop{50%{transform:translateY(-10px)}}
+@keyframes wob{25%{transform:rotate(-12deg)}75%{transform:rotate(12deg)}}
+.pfx{position:fixed;inset:0;z-index:60;display:grid;place-items:center;background:rgba(30,25,40,.55);padding:16px}
+.pfx .in{background:#fff;border-radius:24px;padding:18px;max-width:440px;width:100%;text-align:center;display:grid;justify-items:center;gap:8px}
+.pfx h2{margin:0;font-size:clamp(22px,3vw,28px);color:var(--green)}
+.pfx p{margin:0;font-size:19px;font-weight:800}
+.pfx .mon{width:180px;height:180px}
+.pfx .mon.flash{animation:evo 1.4s ease-in-out}
+@keyframes evo{0%,100%{filter:none}20%,60%{filter:brightness(0) invert(1) drop-shadow(0 0 18px #FFD54A)}40%,80%{filter:brightness(0) invert(1)}}
+@media (prefers-reduced-motion:reduce){.pcard .st.new,.pwild .stage .mon,.pwild.catching .stage .bub,.pfx .mon.flash{animation:none}}
 /* タイマー */
 .order{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:18px;font-weight:800}
 .order .who{padding:6px 12px;border-radius:12px;background:var(--ks);color:var(--kc)}
@@ -304,6 +351,7 @@ button.mday .pen{justify-self:end;font-size:14px;font-weight:800;color:var(--gre
     <button type="button" role="tab" data-tool="timer" aria-selected="false"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg>タイマー</button>
     <button type="button" role="tab" data-tool="menu" aria-selected="false"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11h18a9 9 0 0 1-18 0z"/><path d="M8 7c0-1.5 1-2 1-3.5M12 7c0-1.5 1-2 1-3.5M16 7c0-1.5 1-2 1-3.5"/></svg>ごはん</button>
     <button type="button" role="tab" data-tool="shop" aria-selected="false"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h2l2.4 11h10.2L20 8H7"/><circle cx="9.5" cy="19.5" r="1.5"/><circle cx="17" cy="19.5" r="1.5"/></svg>かいもの</button>
+    <button type="button" role="tab" data-tool="practice" aria-selected="false"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg>れんしゅう</button>
     <button type="button" role="tab" data-tool="outing" aria-selected="false"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 21V5l7-2 7 2v16"/><path d="M9 21v-5h6v5M9 9h.01M15 9h.01M9 13h.01M15 13h.01"/></svg>おでかけ</button>
     <button type="button" role="tab" data-tool="vote" aria-selected="false"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12l3 3 6-7"/><path d="M14 5h6M14 11h6M4 19h16"/></svg>とうひょう</button>
   </div>
@@ -414,6 +462,16 @@ button.mday .pen{justify-self:end;font-size:14px;font-weight:800;color:var(--gre
     </div>
   </section>
 
+  <!-- れんしゅう：ヤマハの れんしゅうを したら スタンプ。オリジナルの なかまが しんか・ずかん -->
+  <section id="toolPractice" class="tool" hidden aria-label="れんしゅう">
+    <div class="panel prac">
+      <h2 class="mtitle">🎹 れんしゅう スタンプ</h2>
+      <div class="pwho" id="pracWho" role="group" aria-label="だれの スタンプ？"></div>
+      <div id="pracBox"></div>
+      <p class="small" id="pracNote" hidden></p>
+    </div>
+  </section>
+  <div id="pracFx" hidden></div>
   <section id="toolOuting" class="tool" hidden aria-label="おでかけ">
     <div id="koBox"></div>
   </section>
@@ -437,6 +495,8 @@ import {initializeFirestore,getFirestore,persistentLocalCache,persistentMultiple
 import {POOP,POOP_RESULTS,OUT_RESULTS,SECOND,SLOT,poopId,poopMap,slotOf} from "./lib/poop.js";
 import {THEMES,themeOf,splitOutings,countdown,fmtDayKids,sortSteps,stepKids,checkMap,checkId,KID_KEYS,hm} from "./lib/outing.js";
 import {motifSvg} from "./lib/outing-view.js";
+import {CARD,EVOLVE_AT,MONSTERS,PRACTICE_CHILDREN,stampId,stampRecord,byChild,progress,eventFor,streak} from "./lib/practice.js";
+import {art,bubbleSvg} from "./lib/practice-art.js";
 import {firebaseConfig} from "./firebase-config.js?v=20261011-fix2";
 import {CHILD_IDS,boardFor,periodAt,isDone,setDone,pruneDone,toYmd,DEFAULT_EVENING_FROM} from "./lib/kid-notices.js";
 import {clean as shopClean,encode as shopId,listed as shopListed,newItem,todoItems,favList,NAME_MAX} from "./lib/shopping.js";
@@ -679,6 +739,87 @@ function addShop(raw,btn){
   setDoc(doc(db,'shoppingItems',id),{...it,kid:true}).catch(e=>{console.warn('shop',e?.code);shop.items=shop.items.filter(x=>x.id!==id).concat(prev?[prev]:[]);shop.msg='いれられませんでした。もう いちど おしてね';shop.warn=true;drawShop();setConn('err','かいものを おくれませんでした')});
 }
 $('shopForm').addEventListener('submit',e=>{e.preventDefault();addShop($('shopIn').value)});
+// ---------- れんしゅう スタンプ（practiceStamps：1日1人1つ）。なかまは この アプリ だけの オリジナル ----------
+const PRAC_KEY='kidsPractice';
+const prac={stamps:[],err:'',loaded:false,who:'child1',caught:{},last:''};
+try{const v=JSON.parse(store?.getItem(PRAC_KEY)||'null');if(v){if(PRACTICE_CHILDREN.includes(v.who))prac.who=v.who;if(v.caught&&typeof v.caught==='object')prac.caught=v.caught}}catch{}
+const savePrac=()=>{try{store?.setItem(PRAC_KEY,JSON.stringify({who:prac.who,caught:prac.caught}))}catch{}};
+const pracName=c=>state.names[c]||FALLBACK[c];
+const yesterday=t=>{const [y,m,d]=t.split('-').map(Number);return toYmd(new Date(y,m-1,d-1))};
+function drawPractice(){
+  $('pracWho').replaceChildren(...PRACTICE_CHILDREN.map(c=>{const b=el('button',{type:'button',textContent:pracName(c)});b.dataset.child=c;b.setAttribute('aria-pressed',c===prac.who);b.addEventListener('click',()=>{prac.who=c;savePrac();drawPractice()});return b}));
+  $('pracNote').hidden=!prac.err;
+  $('pracNote').textContent=prac.err==='permission-denied'?'おうちの ひとへ：れんしゅう スタンプを つかうには、Firebaseの ルールの こうしんが ひつようです（設定ページの手順で1回だけ）。':'スタンプを よみこめませんでした。';
+  if(prac.err||!prac.loaded){$('pracBox').replaceChildren();return}
+  const c=prac.who,today=toYmd(now()),dates=byChild(prac.stamps)[c],pr=progress(c,dates.length);
+  const box=el('div',{className:'pbox'});box.dataset.child=c;
+  // カードが かんせいした あとの あたらしい なかまは、まず つかまえる（この タブレットで 1かい）
+  const k=pr.card-1;
+  if(k>0&&!(prac.caught[c]||[]).includes(k)&&pr.inCard===0){box.append(wildPanel(c,k,pr));$('pracBox').replaceChildren(box);return}
+  const mon=el('div',{className:'pmon'});mon.innerHTML=art(pr.mon,pr.stage);
+  const info=el('div',{},el('h3',{textContent:pr.name}),el('p',{textContent:`${pracName(c)}の なかま・カード ${pr.card}まいめ`}));
+  const st=streak(dates,today);if(st>=2)info.append(el('p',{textContent:`🔥 ${st}にち れんぞく！`}));
+  info.append(el('span',{className:'pnext',textContent:pr.stage<2?`あと ${pr.nextEvolve}こで しんか！`:`あと ${pr.nextEvolve}こで ずかんに はいるよ`}));
+  mon.append(info);box.append(mon);
+  const done=dates.includes(today);
+  if(!done){const g=el('button',{type:'button',className:'pgo',textContent:'🎹 きょう れんしゅう した！'});g.id='pracGo';g.addEventListener('click',()=>addStamp(c,today));box.append(g)}
+  else box.append(el('p',{className:'pdone',textContent:'⭐ きょうの スタンプ もらったよ！'}));
+  const sub=el('div',{className:'psub'});
+  const yd=yesterday(today);
+  if(!dates.includes(yd)){const b=el('button',{type:'button',textContent:'きのうの ぶんを おす'});b.id='pracYd';b.addEventListener('click',()=>addStamp(c,yd));sub.append(b)}
+  if(done){const b=el('button',{type:'button',textContent:'まちがえた（きょうの ぶんを けす）'});b.id='pracUndo';b.addEventListener('click',()=>removeStamp(c,today));sub.append(b)}
+  box.append(sub);
+  const card=el('div',{className:'pcard',role:'img',ariaLabel:`スタンプ ${pr.inCard}こ／${CARD}こ`});
+  for(let i=0;i<CARD;i++){const on=i<pr.inCard;const s=el('div',{className:'st'+(on?' on':'')+(EVOLVE_AT.includes(i+1)&&i+1<CARD?' ev':'')+(i===CARD-1?' goal':'')+(on&&i===pr.inCard-1&&prac.last===c?' new':''),textContent:on?'♪':String(i+1)});card.append(s)}
+  box.append(card);prac.last='';
+  // ずかん：つかまえて さいごまで しんかした なかま
+  const dex=el('div',{className:'pdex'},el('h3',{textContent:`📖 ずかん（${new Set(pr.dex.map(m=>m.key)).size}／${MONSTERS.length}）`}));
+  const g=el('div',{className:'pdexg'});
+  for(const m of MONSTERS){const n=pr.dex.filter(x=>x.key===m.key).length,cur=pr.mon.key===m.key;const d=el('div',{});
+    if(n){d.innerHTML=art(m,2,{size:84});d.append(m.names[2],el('small',{textContent:m.note+(n>1?` ×${n}`:'')}))}
+    else if(cur){d.innerHTML=art(m,pr.stage,{size:84});d.append(m.names[pr.stage],el('small',{textContent:'いっしょに れんしゅう ちゅう'}))}
+    else{d.innerHTML=art(m,0,{silhouette:true,size:84});d.append('？？？',el('small',{textContent:'まだ みつけて いない'}))}
+    g.append(d)}
+  dex.append(g);box.append(dex);
+  $('pracBox').replaceChildren(box);
+}
+function wildPanel(c,k,pr){
+  const w=el('div',{className:'pwild'});
+  w.append(el('h3',{textContent:`あれ？ ${pr.mon.names[0]}が あそびに きたよ！`}));
+  const stg=el('div',{className:'stage'});stg.innerHTML=art(pr.mon,0,{size:150});const bub=el('div',{className:'bub'});bub.innerHTML=bubbleSvg(170);stg.append(bub);w.append(stg);
+  w.append(el('p',{className:'small',textContent:pr.mon.note}));
+  const b=el('button',{type:'button',className:'pgo',textContent:'🫧 おんぷの シャボンだまで つかまえる！'});b.id='pracCatch';
+  b.addEventListener('click',()=>{b.disabled=true;w.classList.add('catching');
+    setTimeout(()=>{prac.caught[c]=[...(prac.caught[c]||[]),k];savePrac();
+      showFx(`${pr.mon.names[0]}が なかまに なった！`,art(pr.mon,0),'いっしょに れんしゅう しよう。スタンプで しんか するよ！',false);drawPractice()},1600)});
+  w.append(b);return w;
+}
+function showFx(title,svg,text,flash,then){
+  const fx=$('pracFx');const inner=el('div',{className:'in',role:'dialog',ariaLabel:title});
+  const pic=el('div',{});pic.innerHTML=svg;const m=pic.querySelector('.mon');if(flash&&m)m.classList.add('flash');
+  const ok=el('button',{type:'button',className:'big-btn',textContent:'やったね！'});ok.id='pracFxOk';
+  inner.append(el('h2',{textContent:title}),pic,el('p',{textContent:text}),ok);
+  const wrap=el('div',{className:'pfx'},inner);fx.replaceChildren(wrap);fx.hidden=false;
+  ok.addEventListener('click',()=>{fx.hidden=true;fx.replaceChildren();then?.()});ok.focus();
+  setTimeout(()=>burstAt(inner,{count:34,spread:200}),flash?900:100);
+}
+function addStamp(c,date){
+  const before=byChild(prac.stamps)[c].length;
+  if(byChild(prac.stamps)[c].includes(date))return;
+  const rec=stampRecord(date,c,c);prac.stamps=[...prac.stamps,rec];prac.last=c;
+  const after=before+1,ev=eventFor(before,after),p0=progress(c,before),p1=progress(c,after);
+  drawPractice();
+  const t=$('pracBox').querySelector('.st.new');if(t)burstAt(t,{count:20,spread:120});
+  if(ev==='evolve')setTimeout(()=>showFx('わっ！ ひかりだした！',art(p1.mon,p1.stage),`${p0.name}は ${p1.name}に しんか した！`,true),500);
+  if(ev==='complete')setTimeout(()=>showFx('カード かんせい！',art(p0.mon,2),`${p0.mon.names[2]}が ずかんに はいったよ！`,false),500);
+  setDoc(doc(db,'practiceStamps',stampId(date,c)),{...rec,at:serverTimestamp()}).catch(e=>{console.warn('practice',e?.code);prac.stamps=prac.stamps.filter(x=>x!==rec);drawPractice();setConn('err','スタンプを おくれませんでした')});
+}
+function removeStamp(c,date){
+  const prev=prac.stamps.filter(x=>x.child===c&&x.date===date);if(!prev.length)return;
+  prac.stamps=prac.stamps.filter(x=>!(x.child===c&&x.date===date));drawPractice();
+  deleteDoc(doc(db,'practiceStamps',stampId(date,c))).catch(e=>{console.warn('practice',e?.code);prac.stamps=[...prac.stamps,...prev];drawPractice();setConn('err','スタンプを けせませんでした')});
+}
+addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('pracFx').hidden)$('pracFxOk')?.click()});
 // ゆうがたの でんごんの うえに「きょうの ゆうごはん」
 function drawTonight(){
   const dish=dinner[toYmd(now())]||'',show=!!dish&&currentPeriod()==='evening';
@@ -712,6 +853,7 @@ function startBoard(){
   state.subs.push(onSnapshot(doc(db,'familySettings','children'),snap=>{state.names={...FALLBACK,...(snap.exists()?snap.data():{})};render()},onErr));
   subDinner();
   state.subs.push(onSnapshot(collection(db,'shoppingItems'),snap=>{shop.items=snap.docs.map(d=>({id:d.id,...d.data()}));shop.err='';if(tools.tab==='shop')drawShop()},e=>{console.warn('shop',e?.code);shop.err=e?.code||'error';if(tools.tab==='shop')drawShop()}));
+  state.subs.push(onSnapshot(collection(db,'practiceStamps'),snap=>{prac.stamps=snap.docs.map(d=>d.data());prac.err='';prac.loaded=true;if(tools.tab==='practice')drawPractice()},e=>{console.warn('practice',e?.code);prac.err=e?.code||'error';prac.loaded=true;if(tools.tab==='practice')drawPractice()}));
   state.subs.push(onSnapshot(collection(db,'shoppingFavorites'),snap=>{shop.favs=snap.docs.map(d=>({id:d.id,...d.data()}));if(tools.tab==='shop')drawShop()},e=>console.warn('favs',e?.code)));
   state.subs.push(onSnapshot(collection(db,'dinnerDishes'),snap=>{dishes=snap.docs.map(d=>({id:d.id,...d.data()}));if(mp.day)drawMenuPick()},e=>console.warn('dishes',e?.code)));
   subOutings();
@@ -815,7 +957,8 @@ function freshDay(){const t=todayYmd();if(tools.doneDate!==t){tools.doneDate=t;t
 for(const b of document.querySelectorAll('.tabs button'))b.addEventListener('click',()=>{tools.tab=b.dataset.tool;renderTools()});
 function renderTools(){
   for(const b of document.querySelectorAll('.tabs button'))b.setAttribute('aria-selected',b.dataset.tool===tools.tab);
-  $('toolNotes').hidden=tools.tab!=='notes';$('toolTimer').hidden=tools.tab!=='timer';$('toolVote').hidden=tools.tab!=='vote';$('toolMenu').hidden=tools.tab!=='menu';$('toolShop').hidden=tools.tab!=='shop';$('toolOuting').hidden=tools.tab!=='outing';
+  $('toolNotes').hidden=tools.tab!=='notes';$('toolTimer').hidden=tools.tab!=='timer';$('toolVote').hidden=tools.tab!=='vote';$('toolMenu').hidden=tools.tab!=='menu';$('toolShop').hidden=tools.tab!=='shop';$('toolOuting').hidden=tools.tab!=='outing';$('toolPractice').hidden=tools.tab!=='practice';
+  if(tools.tab==='practice')drawPractice();
   if(tools.tab==='outing')drawOuting();
   if(tools.tab==='menu')drawMenu();
   if(tools.tab==='shop')drawShop();
