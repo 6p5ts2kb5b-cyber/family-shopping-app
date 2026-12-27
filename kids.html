@@ -272,6 +272,10 @@ button.mday .pen{justify-self:end;font-size:14px;font-weight:800;color:var(--gre
 .sjslot b{width:100%;font-size:16px}
 .sjslot button{min-height:44px;min-width:44px;border-radius:12px;border:3px solid #fff;box-shadow:0 0 0 2px var(--line);font:inherit;font-weight:800;background:#fff}
 .sjslot button[aria-pressed=true]{box-shadow:0 0 0 4px var(--kc)}
+.psw{display:flex;gap:8px;margin:0 0 4px}
+.psw button{flex:1;min-height:52px;border-radius:14px;border:3px solid var(--line);background:#fff;font:inherit;font-size:clamp(17px,2.2vw,20px);font-weight:900;color:var(--ink)}
+.psw button[aria-pressed=true]{background:#2A2233;border-color:#2A2233;color:#fff}
+.rpstep{margin:0;text-align:center;font-size:clamp(18px,2.4vw,22px);font-weight:900;color:#7A5300;background:#FFF6D8;border-radius:16px;padding:12px}
 .rpst{display:flex;flex-wrap:wrap;gap:6px 14px;background:#FFF6D8;border-radius:14px;padding:8px 14px;font-weight:900;font-size:clamp(15px,2vw,18px);color:#5A4300}
 .rpmap{background:#fff;border-radius:18px;padding:8px;border:3px solid var(--ks)}
 .rpmap h3{margin:2px 6px 6px;font-size:clamp(18px,2.4vw,22px)}
@@ -582,6 +586,7 @@ button.mday .pen{justify-self:end;font-size:14px;font-weight:800;color:var(--gre
   <!-- れんしゅう：ヤマハの れんしゅうを したら スタンプ。オリジナルの なかまが しんか・ずかん -->
   <section id="toolPractice" class="tool" hidden aria-label="れんしゅう">
     <div class="panel prac">
+      <div class="psw" role="tablist" aria-label="れんしゅうの きりかえ"><button type="button" data-sub="stamp">🎹 スタンプ</button><button type="button" data-sub="rpg">⚔️ ぼうけん</button></div>
       <h2 class="mtitle">🎹 れんしゅう スタンプ</h2>
       <div class="pwho" id="pracWho" role="group" aria-label="だれの スタンプ？"></div>
       <div id="pracBox"></div>
@@ -592,6 +597,7 @@ button.mday .pen{justify-self:end;font-size:14px;font-weight:800;color:var(--gre
   <!-- ぼうけん：しゅくだい → 1マス → しまで バトル（5もん・ヒントつき） -->
   <section id="toolRpg" class="tool" hidden aria-label="ぼうけん">
     <div class="panel prac">
+      <div class="psw" role="tablist" aria-label="れんしゅうの きりかえ"><button type="button" data-sub="stamp">🎹 スタンプ</button><button type="button" data-sub="rpg">⚔️ ぼうけん</button></div>
       <h2 class="mtitle">⚔️ ぼうけん</h2>
       <div class="pwho" id="rpWho" role="group" aria-label="だれの ぼうけん？"></div>
       <div id="rpBox"></div>
@@ -883,7 +889,7 @@ function addShop(raw,btn){
 $('shopForm').addEventListener('submit',e=>{e.preventDefault();addShop($('shopIn').value)});
 // ---------- れんしゅう スタンプ（practiceStamps：1日1人1つ）。なかまは この アプリ だけの オリジナル ----------
 const PRAC_KEY='kidsPractice';
-const prac={stamps:[],fusions:[],trades:[],trade:null,trainer:{},dress:false,tsume:{},err:'',loaded:false,who:'child1',caught:{},evAck:{},last:'',filter:'found',page:0,fuse:null};
+const prac={sub:'stamp',stamps:[],fusions:[],trades:[],trade:null,trainer:{},dress:false,tsume:{},err:'',loaded:false,who:'child1',caught:{},evAck:{},last:'',filter:'found',page:0,fuse:null};
 try{const v=JSON.parse(store?.getItem(PRAC_KEY)||'null');if(v){if(PRACTICE_CHILDREN.includes(v.who))prac.who=v.who;if(v.caught&&typeof v.caught==='object')prac.caught=v.caught;if(v.evAck&&typeof v.evAck==='object')prac.evAck=v.evAck;if(v.trainer&&typeof v.trainer==='object')prac.trainer=v.trainer;if(v.tsume&&typeof v.tsume==='object')prac.tsume=v.tsume}}catch{}
 const savePrac=()=>{try{store?.setItem(PRAC_KEY,JSON.stringify({who:prac.who,caught:prac.caught,evAck:prac.evAck,trainer:prac.trainer,tsume:prac.tsume}))}catch{}};
 const pracName=c=>state.names[c]||FALLBACK[c];
@@ -912,7 +918,7 @@ function drawPractice(){
   mon.append(info);box.append(mon);
   const done=dates.includes(today);
   if(!done){const g=el('button',{type:'button',className:'pgo',textContent:'🎹 きょう れんしゅう した！'});g.id='pracGo';g.addEventListener('click',()=>addStamp(c,today));box.append(g)}
-  else{box.append(el('p',{className:'pdone',textContent:'⭐ きょうの スタンプ もらったよ！'}));box.append(tsumePanel(c,today))}
+  else{box.append(el('p',{className:'pdone',textContent:'⭐ きょうの スタンプ もらったよ！ ⚔️ ぼうけんが 1マス すすめるよ'}));box.append(tsumePanel(c,today))}
   const sub=el('div',{className:'psub'});
   const yd=yesterday(today);
   if(!dates.includes(yd)){const b=el('button',{type:'button',textContent:'きのうの ぶんを おす'});b.id='pracYd';b.addEventListener('click',()=>addStamp(c,yd));sub.append(b)}
@@ -1152,9 +1158,11 @@ function addStamp(c,date){
   const t=$('pracBox').querySelector('.st.new');if(t)burstAt(t,{count:20,spread:120});
   if(ev==='evolve')setTimeout(()=>showFx('わっ！ ひかりだした！',art(p1.mon,p1.stage),`${p0.name}は ${p1.name}に しんか した！`,true),500);
   if(ev==='complete')setTimeout(()=>showFx('カード かんせい！',art(p0.mon,2),`${p0.mon.names[2]}が ずかんに はいったよ！`,false),500);
+  if(date===toYmd(now())){const S0=fixSave(rp.saves[c]);if(S0.hwDate!==date)saveRpg(c,homework(S0,date))}   // ヤマハの スタンプで ぼうけんが 1マス
   setDoc(doc(db,'practiceStamps',stampId(date,c)),{...rec,at:serverTimestamp()}).catch(e=>{console.warn('practice',e?.code);prac.stamps=prac.stamps.filter(x=>x!==rec);drawPractice();setConn('err','スタンプを おくれませんでした')});
 }
 function removeStamp(c,date){
+  {const S0=fixSave(rp.saves[c]);if(S0.hwDate===date&&S0.steps>0)saveRpg(c,{...S0,steps:S0.steps-1,hwDate:''})}   // けしたら その マスも もどす
   const prev=prac.stamps.filter(x=>x.child===c&&x.date===date);if(!prev.length)return;
   prac.stamps=prac.stamps.filter(x=>!(x.child===c&&x.date===date));drawPractice();
   deleteDoc(doc(db,'practiceStamps',stampId(date,c))).catch(e=>{console.warn('practice',e?.code);prac.stamps=[...prac.stamps,...prev];drawPractice();setConn('err','スタンプを けせませんでした')});
@@ -1176,8 +1184,9 @@ function drawRpg(){
     el('span',{textContent:`📍 しま ${S.pos+1}／${ISLANDS}${S.round?`（${S.round+1}しゅうめ）`:''}`}),
     el('span',{textContent:`👣 すすめる ×${S.steps}`}),el('span',{textContent:`💎 しんかの かけら ×${S.shards}`}),el('span',{textContent:`⚔️ たおした ${S.beaten}`}));
   box.append(st);
-  const hw=el('button',{type:'button',className:'pgo',textContent:S.hwDate===today?'✅ きょうの しゅくだい できた！':'📚 しゅくだい できた！（1マス すすめる）'});hw.id='rpHw';hw.disabled=S.hwDate===today;
-  hw.addEventListener('click',()=>{saveRpg(c,homework(S,today));drawRpg();const b=$('rpHw');if(b)burstAt(b,{count:22,spread:130})});box.append(hw);
+  const stamped=S.hwDate===today;
+  const hw=el('p',{className:stamped?'pdone':'rpstep',textContent:stamped?'🎹 きょうの ヤマハで 1マス もらったよ！':'🎹 ヤマハの れんしゅう スタンプを おすと 1マス すすめるよ！'});hw.id='rpHw';box.append(hw);
+  if(!stamped){const g=el('button',{type:'button',className:'ptcedit',textContent:'🎹 スタンプを おしに いく'});g.id='rpToStamp';g.addEventListener('click',()=>{prac.sub='stamp';renderTools()});box.append(g)}
   const mapBox=el('div',{className:'rpmap'},el('h3',{textContent:`${ch.emoji} ${ch.name}`}));
   mapBox.insertAdjacentHTML('beforeend',islandMap(ch,i-k0,i-k0,{emojiOf:k=>islandKind(k0+k)==='maou'?'🏰':islandKind(k0+k)==='boss'?'👑':ch.emoji,nameOf:k=>islandName(k0+k),trainer:trainerSvg(trainerOf(c),52)}));
   box.append(mapBox);
@@ -1185,7 +1194,7 @@ function drawRpg(){
   const next=el('div',{className:'rpnext'});const fp=el('div',{});fp.innerHTML=art(foe,2,{size:90});
   next.append(fp,el('div',{},el('h3',{textContent:`${islandName(i)}${kind==='maou'?'（さいごの たたかい！）':kind==='boss'?'（ボス）':''}`}),el('p',{textContent:`${foe.names[0]}が まっている！ HP ${({normal:4,boss:5,maou:6})[kind]}`})));
   box.append(next);
-  const go=el('button',{type:'button',className:'pgo rpgo',textContent:S.steps>0?'⚔️ たたかう！（かつと つぎの しまへ）':'⚔️ くんれん バトル（しゅくだいを すると すすめる）'});go.id='rpGo';
+  const go=el('button',{type:'button',className:'pgo rpgo',textContent:S.steps>0?'⚔️ たたかう！（かつと つぎの しまへ）':'⚔️ くんれん バトル（ヤマハの スタンプで すすめる）'});go.id='rpGo';
   go.addEventListener('click',()=>{rp.pick=true;drawRpg()});box.append(go);
   if(rp.pick){const pk=el('div',{className:'pfuse rpsubj'},el('h3',{textContent:'どの もんだいで たたかう？'}));
     const g=el('div',{className:'rpsg'});
@@ -1521,12 +1530,15 @@ const todayYmd=()=>toYmd(now());
 function freshDay(){const t=todayYmd();if(tools.doneDate!==t){tools.doneDate=t;tools.doneIds=[];tools.ended=null;saveTools()}}
 
 for(const b of document.querySelectorAll('.tabs button'))b.addEventListener('click',()=>{tools.tab=b.dataset.tool;renderTools()});
+// れんしゅうタブの なかの「スタンプ／ぼうけん」
+for(const b of document.querySelectorAll('.psw button'))b.addEventListener('click',()=>{if(rp.battle&&b.dataset.sub!=='rpg')rp.battle=null;prac.sub=b.dataset.sub;renderTools()});
 function renderTools(){
   for(const b of document.querySelectorAll('.tabs button'))b.setAttribute('aria-selected',b.dataset.tool===tools.tab);
-  $('toolNotes').hidden=tools.tab!=='notes';$('toolTimer').hidden=tools.tab!=='timer';$('toolVote').hidden=tools.tab!=='vote';$('toolMenu').hidden=tools.tab!=='menu';$('toolShop').hidden=tools.tab!=='shop';$('toolOuting').hidden=tools.tab!=='outing';$('toolPractice').hidden=tools.tab!=='practice';$('toolSouji').hidden=tools.tab!=='souji';$('toolRpg').hidden=tools.tab!=='rpg';
-  if(tools.tab==='rpg')drawRpg();
+  $('toolNotes').hidden=tools.tab!=='notes';$('toolTimer').hidden=tools.tab!=='timer';$('toolVote').hidden=tools.tab!=='vote';$('toolMenu').hidden=tools.tab!=='menu';$('toolShop').hidden=tools.tab!=='shop';$('toolOuting').hidden=tools.tab!=='outing';$('toolPractice').hidden=tools.tab!=='practice'||prac.sub==='rpg';$('toolSouji').hidden=tools.tab!=='souji';$('toolRpg').hidden=!(tools.tab==='rpg'||tools.tab==='practice'&&prac.sub==='rpg');
+  if(tools.tab==='rpg'||tools.tab==='practice'&&prac.sub==='rpg')drawRpg();
+  for(const b of document.querySelectorAll('.psw button'))b.setAttribute('aria-pressed',b.dataset.sub===(prac.sub||'stamp'));
   if(tools.tab==='souji')drawSouji();
-  if(tools.tab==='practice')drawPractice();
+  if(tools.tab==='practice'&&prac.sub!=='rpg')drawPractice();
   if(tools.tab==='outing')drawOuting();
   if(tools.tab==='menu')drawMenu();
   if(tools.tab==='shop')drawShop();
