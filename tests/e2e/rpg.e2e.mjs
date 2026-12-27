@@ -12,7 +12,7 @@ async function open(vp, extra = {}) {
   const k = await c.newPage(); const errs = []; k.on('pageerror', (e) => errs.push(e.message));
   await k.clock.setFixedTime(new Date(2026, 11, 27, 16, 0));
   await k.goto(BASE + 'kids.html');
-  await k.evaluate((x) => { localStorage.clear(); localStorage.setItem('fakeDB', JSON.stringify({ familyMembers: {}, kidNotices: {}, kidSettings: { board: { pause: '', eveningFrom: '15:00' } }, familySettings: { children: { child1: 'テ一', child2: 'テ二', child3: 'テ三' } }, ...x })); localStorage.setItem('ownerUid', 'tabT'); sessionStorage.setItem('fakeUser', JSON.stringify({ uid: 'tabT', email: 'tabT@example.com', isAnonymous: false })); }, extra);
+  await k.evaluate((x) => { localStorage.clear(); localStorage.setItem('fakeDB', JSON.stringify({ familyMembers: {}, kidNotices: {}, kidSettings: { board: { pause: '', eveningFrom: '15:00' } }, familySettings: { children: { child1: 'テ一', child2: 'テ二', child3: 'テ三' } }, ...x })); localStorage.setItem('ownerUid', 'tabT'); localStorage.setItem('kidsToolsOn', '1'); sessionStorage.setItem('fakeUser', JSON.stringify({ uid: 'tabT', email: 'tabT@example.com', isAnonymous: false })); }, extra);
   await k.reload(); await k.waitForTimeout(700);
   await k.click('.tabs button[data-tool=rpg]'); await k.waitForTimeout(200);
   return { c, k, errs };
