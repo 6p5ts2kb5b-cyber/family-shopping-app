@@ -114,7 +114,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .retry{min-height:56px;padding:0 24px;border:0;border-radius:16px;background:var(--green);color:#fff;font-size:20px;font-weight:800;margin-top:10px}
 .small{font-size:15px!important}
 /* でんごん・タイマー・とうひょうの切り替え */
-.tabs{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:6px;margin:6px 0 8px}
+.tabs{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin:6px 0 8px}
 .tabs button{min-height:52px;border:3px solid transparent;border-radius:14px;background:#fff;font-size:clamp(18px,2.4vw,22px);font-weight:900;color:var(--muted);display:flex;align-items:center;justify-content:center;gap:8px}
 .tabs button[aria-selected=true]{border-color:var(--green);background:var(--green-soft);color:var(--green)}
 .tabs svg{flex:none}
@@ -1510,6 +1510,9 @@ onAuthStateChanged(auth,async u=>{
 // ==================== タイマー・とうひょう（このタブレットの中だけ。Firebaseには送らない） ====================
 const TOOLS_KEY='kidsTools';
 const PARENTS={father:'おとうさん',mother:'おかあさん'};
+// とめている きのう（おうちの ひとの きぼうで いまは かくす。もどす ときは この ならびから けす）
+const TOOLS_OFF=(()=>{try{if(localStorage.getItem('kidsToolsOn'))return []}catch{}return ['rpg','souji']})();
+for(const t of TOOLS_OFF){const b=document.querySelector(`.tabs button[data-tool="${t}"]`);if(b){b.hidden=true;b.remove()}}
 const tools=(()=>{let v=null;try{v=JSON.parse(store?.getItem(TOOLS_KEY)||'null')}catch{}
   return {countMode:v?.countMode==='up'?'up':'down',minutes:clampMinutes(v?.minutes??TIMER_DEFAULT),orderMode:v?.orderMode!==false,timer:v?.timer||null,doneDate:v?.doneDate||'',doneIds:Array.isArray(v?.doneIds)?v.doneIds:[],poll:v?.poll||null,tab:'notes',pick:null,voter:null,ended:null,spinning:false,result:'',win:[],spin:null}})();
 const saveTools=()=>{try{store?.setItem(TOOLS_KEY,JSON.stringify({countMode:tools.countMode,minutes:tools.minutes,orderMode:tools.orderMode,timer:tools.timer,doneDate:tools.doneDate,doneIds:tools.doneIds,poll:tools.poll}))}catch{}};
