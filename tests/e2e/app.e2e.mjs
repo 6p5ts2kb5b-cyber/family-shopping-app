@@ -45,9 +45,13 @@ ok((await A.inputValue('#quickDate'))!==''&&new Date(await A.inputValue('#quickD
 const sunday=await A.inputValue('#quickDate');await A.fill('#quickText','週末 BBQ 10:00〜15:00');
 ok(await A.inputValue('#quickDate')===sunday&&await A.isHidden('#quickAsk'),'同じ文の時刻を直しても選んだ日曜はそのまま');
 // past date
-await A.fill('#quickText','1/1 初詣');
+// 年の はじめ（1/1〜1/3）は「今年の過ぎた日」が ないので、3日前が 去年に なる ときは とばす
+{const past=new Date(now.getFullYear(),now.getMonth(),now.getDate()-3);
+if(past.getFullYear()===now.getFullYear()){
+await A.fill('#quickText',`${past.getMonth()+1}/${past.getDate()} 初詣`);
 ok((await A.textContent('#quickAsk')).includes('過ぎています')&&(await A.textContent('#quickAsk')).includes('来年'),'過去の日付は確認＋来年ボタン');
 await A.click('#quickAsk button >> nth=0');ok((await A.inputValue('#quickDate')).startsWith(String(now.getFullYear()+1)),'来年にする');
+}else console.log('PASS 過去の日付の確認（年の はじめなので とばす）');}
 // tomorrow quick save shows in B
 await A.fill('#quickText','明日 病院 9:00〜11:00 妻');await A.click('#quickSave');await A.waitForTimeout(300);
 await B.click('.tabs button[data-tab=schedule]');await B.click('.seg4 button[data-view=tomorrow]');
