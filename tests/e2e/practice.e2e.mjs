@@ -104,26 +104,24 @@ for (const [label, vp] of [['iPad よこ', { width: 1180, height: 820 }], ['iPad
   ok(errs.length === 0, 'がったい：エラーなし ' + errs.join(' / '));
   await c.close();
 }
-// 4) きせつの イベント：12/22 は とうじ と クリスマス。いしょう・バナー・げんていの なかま
+// 4) きせつの イベント：12/22 は とうじ と クリスマス。いしょう・バナー・げんていの なかま（1かい れんしゅうで もらえる）
 {
-  const { c, k, errs } = await open({ width: 820, height: 1180 }, [['2026-12-20', 'child1'], ['2026-12-21', 'child1']], {}, new Date(2026, 11, 22, 18, 0));
+  const { c, k, errs } = await open({ width: 820, height: 1180 }, [], {}, new Date(2026, 11, 22, 18, 0));
   ok((await k.textContent('#date')).includes('🍊'), 'イベント：日付の よこに 🍊');
-  ok((await k.textContent('.pev h3')).includes('とうじ イベント') && (await k.textContent('.pev')).includes('クリスマス') && (await k.textContent('.pevp')).includes('2／3'), 'イベント：バナー・スタンプ 2／3・ほかの イベントも');
-  ok((await k.$$eval('.pcard .st.on', (x) => x.map((e) => e.textContent).join(''))) === '🍊🍊', 'イベント：スタンプの マークが 🍊');
+  ok((await k.textContent('.pev h3')).includes('とうじ イベント') && (await k.textContent('.pev')).includes('クリスマス') && (await k.textContent('.pevp')).includes('スタンプを おすと'), 'イベント：バナー・きょう おすと もらえる');
   ok((await k.innerHTML('.pmon')).includes('#FFD24A'), 'イベント：なかまが いしょうを きている');
   if (SHOTS) await k.screenshot({ path: `${SHOTS}/practice-event.png`, fullPage: true });
   await k.click('#pracGo'); await k.waitForTimeout(600);
-  ok(await k.isVisible('.pwild.pev') && (await k.textContent('.pwild h3')).includes('とうじの とくべつな なかま'), 'イベント：3こで げんていの なかまが くる');
-  if (SHOTS) await k.screenshot({ path: `${SHOTS}/practice-event-catch.png`, fullPage: true });
+  ok(await k.isVisible('.pwild.pev') && (await k.textContent('.pwild h3')).includes('とうじの とくべつな なかま'), 'イベント：1かいで げんていの なかまが くる');
   await k.click('#pracEvCatch'); await k.waitForTimeout(2600);
   ok((await k.textContent('.pfx')).includes('ユズポカを つかまえた'), 'イベント：なかまに なった');
   await k.click('#pracFxOk');
-  // おなじ 3日は クリスマスの きかんでも ある → クリスマスの なかまも くる
   ok(await k.isVisible('#pracEvCatch') && (await k.textContent('.pwild h3')).includes('クリスマス'), 'イベント：かさなった イベントの なかまも くる');
   await k.click('#pracEvCatch'); await k.waitForTimeout(2600); await k.click('#pracFxOk');
   ok((await k.textContent('.pevp')).includes('ユズポカが なかまに なったよ'), 'イベント：バナーが かわる');
+  ok((await k.$$eval('.pcard .st.on', (x) => x.map((e) => e.textContent).join(''))) === '🍊', 'イベント：スタンプの マークが 🍊');
   await k.click('.pfilt button[data-f=event]');
-  ok((await k.textContent('.pdexg')).includes('ユズポカ') && (await k.textContent('.pdexg')).includes('ホーリーン') && (await k.$$eval('.pdexg > div', (x) => x.length)) === 22, 'イベント：ずかんに 22しゅるい・ユズポカ');
+  ok((await k.textContent('.pdexg')).includes('ユズポカ') && (await k.textContent('.pdexg')).includes('ホーリーン') && (await k.$$eval('.pdexg > div', (x) => x.length)) === 22, 'イベント：ずかんに 22しゅるい');
   ok(errs.length === 0, 'イベント：エラーなし ' + errs.join(' / '));
   await c.close();
 }

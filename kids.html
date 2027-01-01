@@ -1042,7 +1042,7 @@ function eventBanner(ev,p,others){
   const w=el('div',{className:'pev'});w.style.setProperty('--e1',ev.bg[0]);w.style.setProperty('--e2',ev.bg[1]);
   const pic=el('div',{className:'pevmon'});pic.innerHTML=art(eventMonster(ev),2,{size:72,silhouette:!p.earned});
   const t=el('div',{},el('h3',{textContent:`${ev.emoji} ${ev.name} イベント ちゅう！`}),el('p',{textContent:`${md(p.start)}〜${md(p.end)}`+(others.length?`（${others.map(o=>o.emoji+' '+o.name).join('・')}も！）`:'')}));
-  t.append(el('p',{className:'pevp',textContent:p.earned?`${ev.mon.name}が なかまに なったよ！`:`イベント スタンプ ${p.count}／${p.need} → げんていの なかまが くるよ！`}));
+  t.append(el('p',{className:'pevp',textContent:p.earned?`${ev.mon.name}が なかまに なったよ！`:`きょう れんしゅう して スタンプを おすと、${ev.name}の とくべつな なかまが くるよ！`}));
   w.append(pic,t);return w;
 }
 function eventCatch(c,ev,year){

@@ -96,7 +96,8 @@ test('きせつの イベント：日付・かさなり・母の日', () => {
   assert.equal(nextEvent('2026-12-31').ev.id, 'shogatsu');
   const p = eventProgress(EVENTS.find((e) => e.id === 'omisoka'), 2026, ['2026-12-31']);
   assert.equal(p.need, 1); assert.equal(p.earned, true);
-  assert.deepEqual(earnedEvents(['2026-12-20', '2026-12-21', '2026-12-22']).map((x) => x.ev.id).sort(), ['christmas', 'toji']);
+  assert.deepEqual(earnedEvents(['2026-12-21']).map((x) => x.ev.id).sort(), ['christmas', 'toji']);
+  assert.equal(eventProgress(EVENTS.find((e) => e.id === 'christmas'), 2026, []).need, 1);
   for (const e of EVENTS) assert.ok(art(eventMonster(e), 2).includes('</svg>'));
   assert.equal(new Set(EVENTS.map((e) => e.mon.name)).size, EVENTS.length);
 });
