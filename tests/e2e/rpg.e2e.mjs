@@ -12,9 +12,10 @@ async function open(vp, extra = {}) {
   const k = await c.newPage(); const errs = []; k.on('pageerror', (e) => errs.push(e.message));
   await k.clock.setFixedTime(new Date(2026, 11, 27, 16, 0));
   await k.goto(BASE + 'kids.html');
-  await k.evaluate((x) => { localStorage.clear(); localStorage.setItem('fakeDB', JSON.stringify({ familyMembers: {}, kidNotices: {}, kidSettings: { board: { pause: '', eveningFrom: '15:00' } }, familySettings: { children: { child1: 'テ一', child2: 'テ二', child3: 'テ三' } }, ...x })); localStorage.setItem('ownerUid', 'tabT'); localStorage.setItem('kidsToolsOn', '1'); sessionStorage.setItem('fakeUser', JSON.stringify({ uid: 'tabT', email: 'tabT@example.com', isAnonymous: false })); }, extra);
+  await k.evaluate((x) => { localStorage.clear(); localStorage.setItem('fakeDB', JSON.stringify({ familyMembers: {}, kidNotices: {}, kidSettings: { board: { pause: '', eveningFrom: '15:00' } }, familySettings: { children: { child1: 'テ一', child2: 'テ二', child3: 'テ三' } }, ...x })); localStorage.setItem('ownerUid', 'tabT'); sessionStorage.setItem('fakeUser', JSON.stringify({ uid: 'tabT', email: 'tabT@example.com', isAnonymous: false })); }, extra);
   await k.reload(); await k.waitForTimeout(700);
-  await k.click('.tabs button[data-tool=rpg]'); await k.waitForTimeout(200);
+  await k.click('.tabs button[data-tool=practice]'); await k.waitForTimeout(150);
+  await k.click('#toolPractice .psw button[data-sub=rpg]'); await k.waitForTimeout(200);
   return { c, k, errs };
 }
 const DB = (k) => k.evaluate(() => JSON.parse(localStorage.getItem('fakeDB')));
@@ -27,9 +28,14 @@ for (const [label, vp] of [['iPad よこ', { width: 1180, height: 820 }], ['iPad
   ok(await k.isVisible('#toolRpg') && (await k.textContent('.rpst')).includes('しま 1／100') && (await k.textContent('.rpmap h3')).includes('はじまりの そうげん編'), `${label}：ぼうけん タブ・しま 1／100・ちず`);
   ok(await fits(k), `${label}：タブが はみ出さない（9こ）`);
   if (SHOTS) await k.screenshot({ path: `${SHOTS}/rpg-${vp.width}-map.png`, fullPage: true });
-  await k.click('#rpHw'); await k.waitForTimeout(200);
+  ok((await k.textContent('#rpHw')).includes('ヤマハの れんしゅう スタンプ'), `${label}：ヤマハの スタンプで すすむ と でる`);
+  await k.click('#rpToStamp'); await k.waitForTimeout(150);
+  ok(await k.isVisible('#toolPractice') && !(await k.isVisible('#toolRpg')), `${label}：スタンプの がめんへ`);
+  await k.click('#pracGo'); await k.waitForTimeout(300);
   let db = await DB(k);
-  ok(db.rpgSaves?.child1?.steps === 1 && db.rpgSaves.child1.hwDate === '2026-12-27' && await k.isDisabled('#rpHw'), `${label}：しゅくだい → 1マス（1日 1かい）`);
+  ok(db.rpgSaves?.child1?.steps === 1 && db.rpgSaves.child1.hwDate === '2026-12-27', `${label}：ヤマハの スタンプ → ぼうけん 1マス`);
+  await k.click('#toolPractice .psw button[data-sub=rpg]'); await k.waitForTimeout(200);
+  ok(await k.isVisible('#toolRpg') && (await k.textContent('#rpHw')).includes('1マス もらった'), `${label}：れんしゅうタブの なかの ぼうけん`);
   await k.click('#rpGo'); await k.click('.rpsg button[data-subj=m2]'); await k.waitForTimeout(200);
   ok(await k.isVisible('.rpq') && (await k.$$eval('.rpch button', (x) => x.length)) === 4, `${label}：バトル（4たく）`);
   await k.click('#rpHint');
@@ -51,6 +57,7 @@ for (const [label, vp] of [['iPad よこ', { width: 1180, height: 820 }], ['iPad
   ok(S.pos === 1 && S.steps === 0 && S.shards === 1 && S.got.length === 1, `${label}：つぎの しまへ・かけら 1・ずかん 1`);
   await k.click('#rpEnd');
   ok((await k.textContent('.rpst')).includes('しま 2／100') && (await k.textContent('#rpGo')).includes('くんれん'), `${label}：マスが ないときは くんれん`);
+  ok(!(await k.$('.tabs button[data-tool=rpg]')) && !(await k.$('.tabs button[data-tool=souji]')), `${label}：ぼうけん・おそうじの タブは ない`);
   ok(errs.length === 0, `${label}：エラーなし ${errs.join(' / ')}`);
   await c.close();
 }
@@ -63,9 +70,10 @@ for (const [label, vp] of [['iPad よこ', { width: 1180, height: 820 }], ['iPad
   await k.click('#pracFxOk');
   let db = await DB(k);
   ok(db.rpgSaves.child1.boost === 4 && db.rpgSaves.child1.shards === 0, 'かけらを つかった');
-  await k.click('.tabs button[data-tool=practice]'); await k.waitForTimeout(200);
+  await k.click('#toolRpg .psw button[data-sub=stamp]'); await k.waitForTimeout(200);
   ok((await k.textContent('.pmon h3')) === 'ドレミール', 'れんしゅうの なかまが しんか した');
-  await k.click('.tabs button[data-tool=rpg]'); await k.waitForTimeout(200);
+  await k.click('.tabs button[data-tool=practice]'); await k.waitForTimeout(200);
+  await k.click('#toolPractice .psw button[data-sub=rpg]'); await k.waitForTimeout(200);
   await k.click('#rpGo'); await k.click('.rpsg button[data-subj=pe]');
   ok((await k.textContent('.rpq')).length > 5, 'とどうふけん やさしい');
   await k.click('.rpspells button[data-spell=power]'); await answerRight(k); await k.click('#rpNext');
@@ -88,7 +96,7 @@ for (const [label, vp] of [['iPad よこ', { width: 1180, height: 820 }], ['iPad
   await k.click('.rpspells button[data-spell=heal]');
   ok((await k.textContent('.rphearts')).startsWith('❤️❤️❤️'), 'いやしの うた');
   await answerWrong(k); await k.click('#rpNext'); await answerWrong(k); await k.click('#rpNext'); await answerWrong(k); await k.waitForTimeout(100);
-  ok((await k.textContent('.rpend')).includes('また ちょうせん') && (await DB(k)).rpgSaves === undefined, 'まけても なにも へらない・また ちょうせん');
+  ok((await k.textContent('.rpend')).includes('また ちょうせん') && !(await DB(k)).rpgSaves, 'まけても なにも へらない・また ちょうせん');
   await k.click('#rpEnd');
   ok(await k.isVisible('.rpq'), 'もういちど ちょうせん');
   ok(errs.length === 0, 'エラーなし ' + errs.join(' / '));
